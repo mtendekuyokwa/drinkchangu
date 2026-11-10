@@ -7,6 +7,7 @@ import '../../common/models/me.dart';
 import '../../common/models/verification_status.dart';
 import '../../common/widgets/avatar.dart';
 import '../../common/widgets/load_error.dart';
+import '../../common/widgets/text_prompt.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
@@ -18,9 +19,14 @@ import '../widgets/edit_profile_sheet.dart';
 
 /// You: the badge, your record, your drinks and your settings.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.onVerify});
+  const ProfileScreen({
+    super.key,
+    required this.onVerify,
+    required this.onCrews,
+  });
 
   final VoidCallback onVerify;
+  final VoidCallback onCrews;
 
   Future<void> _update(
     BuildContext context,
@@ -81,47 +87,16 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _delete(BuildContext context) async {
-    final controller = TextEditingController();
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          backgroundColor: AppTheme.canvas,
-          title: const Text(
-            Strings.deleteTitle,
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(Strings.deleteBody),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                autofocus: true,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(hintText: Strings.deleteWord),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              style: TextButton.styleFrom(foregroundColor: AppTheme.ink),
-              child: const Text(Strings.cancel),
-            ),
-            FilledButton(
-              onPressed: controller.text.trim() == Strings.deleteWord
-                  ? () => Navigator.pop(context, true)
-                  : null,
-              style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
-              child: const Text(Strings.delete),
-            ),
-          ],
-        ),
-      ),
+    final typed = await showTextPrompt(
+      context,
+      title: Strings.deleteTitle,
+      body: Strings.deleteBody,
+      hint: Strings.deleteWord,
+      confirmLabel: Strings.delete,
+      confirmColor: AppTheme.danger,
+      canConfirm: (t) => t.trim() == Strings.deleteWord,
     );
-    controller.dispose();
+    final sure = typed == Strings.deleteWord;
     if (sure != true || !context.mounted) return;
     final session = context.read<SessionProvider>();
     final result = await deleteAccount(context.read<AppServices>().api);
@@ -237,6 +212,9 @@ class ProfileScreen extends StatelessWidget {
                     (b) => _update(context, {'budget': b!.wire}),
                   ),
                 ),
+                const _Divider(),
+                _Setting(label: Strings.yourCrews, value: '', onTap: onCrews),
+
                 const _Divider(),
                 _Setting(
                   label: Strings.blockedPeople,

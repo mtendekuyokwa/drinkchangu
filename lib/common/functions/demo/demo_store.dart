@@ -343,6 +343,19 @@ class DemoStore {
   final List<DemoVenue> venues;
   final List<DemoPool> pools;
 
+  /// Crews: id -> (name, member ids, owner id).
+  final Map<String, ({String name, List<String> members, String owner})> crews =
+      {
+        'crew-friday': (
+          name: 'Friday Gin Crew',
+          members: ['me', 'p-tiwonge', 'p-chisomo'],
+          owner: 'me',
+        ),
+      };
+
+  /// Pool ids someone invited the demo user to, with who invited them.
+  final Map<String, String> invites = {'pool-carlsberg': 'p-kondwani'};
+
   /// People the demo user blocked.
   final Set<String> blocked = {'p-limbani'};
 

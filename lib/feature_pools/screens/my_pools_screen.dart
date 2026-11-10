@@ -10,6 +10,7 @@ import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
 import '../../feature_login/providers/session_provider.dart';
+import '../../feature_crews/models/crew.dart';
 import '../models/pool_card.dart';
 import '../providers/my_pools_provider.dart';
 
@@ -87,6 +88,14 @@ class MyPoolsScreenState extends State<MyPoolsScreen> {
               ),
             ),
             const SizedBox(height: 18),
+            for (final invite in provider.invites) ...[
+              _InviteCard(
+                invite: invite,
+                onOpen: () => widget.onOpen(invite.card),
+                onDecline: () => provider.decline(invite),
+              ),
+              const SizedBox(height: 12),
+            ],
             for (final live in pools.live) ...[
               _LiveCard(card: live, onTap: () => widget.onOpen(live)),
               const SizedBox(height: 12),
@@ -119,6 +128,89 @@ class MyPoolsScreenState extends State<MyPoolsScreen> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _InviteCard extends StatelessWidget {
+  const _InviteCard({
+    required this.invite,
+    required this.onOpen,
+    required this.onDecline,
+  });
+
+  final Invite invite;
+  final VoidCallback onOpen;
+  final VoidCallback onDecline;
+
+  @override
+  Widget build(BuildContext context) {
+    final card = invite.card;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppTheme.lime,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  invite.invitedBy == null
+                      ? Strings.invites
+                      : Strings.invitedYou(invite.invitedBy!.firstName),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  card.title,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                Text(
+                  '${whenLabel(card.meetupAt)} · ${card.buyAt.name}',
+                  style: const TextStyle(fontSize: 13),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    FilledButton(
+                      onPressed: onOpen,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.ink,
+                        foregroundColor: AppTheme.lime,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: const Text(
+                        Strings.join,
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: onDecline,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppTheme.ink,
+                      ),
+                      child: const Text(Strings.decline),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          DrinkIcon(card.category, height: 80),
+        ],
       ),
     );
   }

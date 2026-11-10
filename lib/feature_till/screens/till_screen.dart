@@ -8,8 +8,10 @@ import '../../common/widgets/avatar.dart';
 import '../../common/widgets/circle_icon_button.dart';
 import '../../common/widgets/ink_button.dart';
 import '../../common/widgets/load_error.dart';
+import '../../common/widgets/text_prompt.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
+import '../../constants/fonts.dart';
 import '../../constants/strings.dart';
 import '../../feature_login/providers/session_provider.dart';
 import '../functions/till_api.dart';
@@ -72,43 +74,16 @@ class _Till extends StatelessWidget {
   }
 
   Future<void> _enterPrice(BuildContext context, Till till) async {
-    final controller = TextEditingController(
-      text: '${till.tillPriceMwk ?? till.listedPriceMwk}',
+    final text = await showTextPrompt(
+      context,
+      title: Strings.tillPriceQ,
+      hint: Strings.tillPriceHint,
+      initial: '${till.tillPriceMwk ?? till.listedPriceMwk}',
+      suffix: 'MWK',
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
     );
-    final value = await showDialog<int>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.canvas,
-        title: const Text(
-          Strings.tillPriceQ,
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-            hintText: Strings.tillPriceHint,
-            suffixText: 'MWK',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(foregroundColor: AppTheme.ink),
-            child: const Text(Strings.cancel),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(context, int.tryParse(controller.text)),
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.ink),
-            child: const Text(Strings.save),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
+    final value = int.tryParse(text ?? '');
     if (value != null && value > 0 && context.mounted) {
       await _run(context, () => context.read<TillProvider>().setPrice(value));
     }
@@ -395,6 +370,7 @@ class _Arrivals extends StatelessWidget {
                   minimumSize: const Size.fromHeight(52),
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
+                    fontFamily: Fonts.interTight,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),

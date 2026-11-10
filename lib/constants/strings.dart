@@ -486,4 +486,49 @@ class Strings {
   ];
 
   static const String theLower = 'the';
+
+  // Crews
+  static const String yourCrews = 'Your crews';
+  static const String your = 'Your';
+  static const String crews = 'crews';
+  static const String newCrew = '+ New crew';
+  static const String lastNight = 'Last night';
+  static const String drinkAgainWith = 'Drink again with this crew?';
+  static const String allRated4 = 'You all rated each other 4+';
+  static const String saveAsCrew = 'Save as a crew';
+  static const String crewName = 'Crew name';
+  static const String crewNameHint = 'Friday Gin Crew';
+  static String crewMeta(int people, String? stars, String? out) =>
+      ['$people people', if (stars != null) '★ $stars', ?out].join(' · ');
+  static String outAgo(String ago) => 'out $ago ago';
+  static const String round2 = 'Round';
+  static const String crewPingedFirst =
+      'When you start a pool, your crew gets pinged before anyone else nearby.';
+  static const String noCrewsYet =
+      'No crews yet. Drink with people, rate each other 4+, and save them as a crew.';
+  static const String pickFriends = 'Pick friends';
+  static const String noFriendsYet =
+      "People you've been in a pool with show up here.";
+  static String drankTogether(int n) =>
+      n == 1 ? 'Drank together once' : 'Drank together $n times';
+  static const String createCrew = 'Create crew';
+  static const String crewSaved = 'Crew saved.';
+  static const String leaveCrew = 'Leave crew';
+  static const String deleteCrew = 'Delete crew';
+  static const String bringYour = 'Bring your';
+  static const String bringCrewBody =
+      'Your friends join first. Only the spots left over go out to people nearby.';
+  static const String invited = 'Invited';
+  static const String addFriend = '+ Add';
+  static const String inviteSent = 'Invite sent.';
+  static const String sendLink =
+      "Friends not on Drinkchangu yet? Send them the link.";
+  static const String shareLink = 'Share the link';
+  static const String bringCrew = 'Bring your crew';
+  static const String invites = 'Invites';
+  static String invitedYou(String name) => '$name invited you';
+  static const String decline = 'Decline';
+  static const String join = 'Join';
+
+  static String withCrew(String name) => 'With $name';
 }

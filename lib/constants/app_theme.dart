@@ -90,6 +90,15 @@ class AppTheme {
           ),
         ),
       ),
+      // Buttons that set their own textStyle replace the theme's, font and
+      // all; give them the family here so labels never fall back to Roboto.
+      filledButtonTheme: const FilledButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(
+            TextStyle(fontFamily: Fonts.interTight),
+          ),
+        ),
+      ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: ink,
         selectionColor: limeWash,

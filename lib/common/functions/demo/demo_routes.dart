@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'demo_crew_routes.dart';
 import 'demo_party_routes.dart';
 import 'demo_server.dart';
 import 'demo_store.dart';
@@ -45,6 +46,7 @@ List<DemoRoute> demoRoutes(DemoStore s) {
 
   return [
     ...demoPartyRoutes(s),
+    ...demoCrewRoutes(s),
 
     // --- account
     DemoRoute('GET', '/v1/me', (_) => s.me.toJson(now())),

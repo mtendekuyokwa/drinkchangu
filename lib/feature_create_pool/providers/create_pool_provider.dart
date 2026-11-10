@@ -19,11 +19,14 @@ class CreatePoolProvider extends ChangeNotifier {
     required this.locate,
     this.savedLocation,
     DrinkCategory? wanted,
+    String? crewId,
     DateTime Function()? clock,
   }) : _venues = VenuesApi(api),
        _pools = PoolsApi(api),
        _now = clock ?? DateTime.now {
-    draft.wanted = wanted;
+    draft
+      ..wanted = wanted
+      ..crewId = crewId;
   }
 
   static const int step = 500;

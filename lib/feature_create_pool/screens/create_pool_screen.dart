@@ -12,6 +12,7 @@ import '../../common/widgets/load_error.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
+import '../../feature_crews/models/crew.dart';
 import '../../feature_login/providers/session_provider.dart';
 import '../../feature_pools/models/pool_detail.dart';
 import '../models/pool_draft.dart';
@@ -21,16 +22,20 @@ import '../widgets/venue_picker_sheet.dart';
 
 /// "Start a pool". Answers the new pool, or null if they backed out.
 class CreatePoolScreen extends StatelessWidget {
-  const CreatePoolScreen({super.key, this.wanted});
+  const CreatePoolScreen({super.key, this.wanted, this.crew});
 
   final DrinkCategory? wanted;
+
+  /// Invited when the pool is posted.
+  final Crew? crew;
 
   static Future<PoolDetail?> open(
     BuildContext context, {
     DrinkCategory? wanted,
+    Crew? crew,
   }) => Navigator.of(context).push(
     MaterialPageRoute<PoolDetail>(
-      builder: (_) => CreatePoolScreen(wanted: wanted),
+      builder: (_) => CreatePoolScreen(wanted: wanted, crew: crew),
     ),
   );
 
@@ -45,14 +50,17 @@ class CreatePoolScreen extends StatelessWidget {
             ? (lat: me!.lat!, lng: me.lng!)
             : null,
         wanted: wanted,
+        crewId: crew?.id,
       )..load(),
-      child: const _CreatePool(),
+      child: _CreatePool(crew: crew),
     );
   }
 }
 
 class _CreatePool extends StatelessWidget {
-  const _CreatePool();
+  const _CreatePool({this.crew});
+
+  final Crew? crew;
 
   Future<void> _post(BuildContext context) async {
     final result = await context.read<CreatePoolProvider>().post();
@@ -274,7 +282,15 @@ class _CreatePool extends StatelessWidget {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 14),
-                  if (wanted != null)
+                  if (crew != null)
+                    Text(
+                      Strings.withCrew(crew!.name),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    )
+                  else if (wanted != null)
                     Text(
                       Strings.inTheMoodFor(wanted.label),
                       style: const TextStyle(

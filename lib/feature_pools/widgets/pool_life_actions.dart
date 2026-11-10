@@ -5,8 +5,10 @@ import '../../common/functions/app_services.dart';
 import '../../common/widgets/load_error.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
+import '../../constants/fonts.dart';
 import '../../constants/strings.dart';
 import '../../feature_checkin/screens/checkin_screen.dart';
+import '../../feature_crews/screens/bring_crew_screen.dart';
 import '../../feature_party/functions/party_api.dart';
 import '../../feature_party/screens/party_screen.dart';
 import '../../feature_till/screens/till_screen.dart';
@@ -55,6 +57,15 @@ class PoolLifeActions extends StatelessWidget {
     final untilMeetup = card.meetupAt.difference(now);
     final active = const ['OPEN', 'FUNDED', 'LIVE'].contains(card.status);
     final actions = <Widget>[
+      if (pool.canManage && const ['OPEN', 'FUNDED'].contains(card.status))
+        _Action(
+          icon: Icons.group_add_rounded,
+          label: Strings.bringCrew,
+          onTap: () async {
+            await BringCrewScreen.open(context, pool: pool);
+            await onChanged();
+          },
+        ),
       if (active && untilMeetup < const Duration(hours: 1))
         _Action(
           icon: Icons.point_of_sale_rounded,
@@ -120,7 +131,10 @@ class _Action extends StatelessWidget {
         foregroundColor: AppTheme.lime,
         minimumSize: const Size(48, 48),
         shape: const StadiumBorder(),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: Fonts.interTight,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

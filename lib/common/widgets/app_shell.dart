@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/strings.dart';
 import '../../feature_create_pool/screens/create_pool_screen.dart';
+import '../../feature_crews/models/crew.dart';
+import '../../feature_crews/screens/crews_screen.dart';
 import '../../feature_discover/providers/discover_provider.dart';
 import '../../feature_discover/screens/discover_screen.dart';
 import '../../feature_mood/screens/mood_screen.dart';
@@ -106,8 +108,20 @@ class _ShellState extends State<_Shell> {
     }
   }
 
-  Future<void> _startPool({DrinkCategory? wanted}) async {
-    final pool = await CreatePoolScreen.open(context, wanted: wanted);
+  void _crews() => CrewsScreen.open(
+    context,
+    onRound: (crew) {
+      Navigator.pop(context);
+      _startPool(crew: crew);
+    },
+  );
+
+  Future<void> _startPool({DrinkCategory? wanted, Crew? crew}) async {
+    final pool = await CreatePoolScreen.open(
+      context,
+      wanted: wanted,
+      crew: crew,
+    );
     if (pool == null || !mounted) return;
     showSnack(context, Strings.poolPosted);
     context.read<DiscoverProvider>().load();
@@ -145,7 +159,7 @@ class _ShellState extends State<_Shell> {
                       : _openPool(card.id),
                 ),
                 NotificationsScreen(onOpenPool: (id) => _openPool(id)),
-                ProfileScreen(onVerify: _verify),
+                ProfileScreen(onVerify: _verify, onCrews: _crews),
               ],
             ),
           ),

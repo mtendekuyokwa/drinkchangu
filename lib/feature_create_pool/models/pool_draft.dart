@@ -15,6 +15,9 @@ class PoolDraft {
   bool verifiedOnly = false;
   DrinkCategory? wanted;
 
+  /// Invited when the pool is posted ("Round" on a crew).
+  String? crewId;
+
   /// Private places are for verified-only pools (a server rule).
   bool get mustBeVerifiedOnly => meet == MeetKind.private;
 
@@ -29,5 +32,6 @@ class PoolDraft {
     'maxPeople': maxPeople,
     'verifiedOnly': verifiedOnly || mustBeVerifiedOnly,
     'pledgeMwk': pledgeMwk,
+    if (crewId != null) 'invite': {'crewId': crewId},
   };
 }
