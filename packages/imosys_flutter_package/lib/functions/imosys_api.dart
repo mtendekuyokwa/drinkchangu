@@ -972,4 +972,73 @@ class ImosysAPI {
       return responseMap;
     }
   }
+
+  /// Like [deleteWithAuthorization], with a JSON body (for endpoints that
+  /// ask for a confirmation, e.g. deleting an account).
+  static Future<Map<String, dynamic>> deleteWithAuthorizationWithObjectBody(
+      String endpoint, dynamic body,
+      {bool enableLog = true, Duration? timeout}) async {
+    Map<String, dynamic> responseMap = {
+      'status': 0,
+      'data': null,
+      'statusCode': 0,
+      'msg': ImosysStrings.somethingWentWrong
+    };
+    try {
+      if (enableLog) log("-------$endpoint");
+      //log(body.toString());
+      final token = ImosysConfig.token;
+      final response = await http
+          .delete(Uri.parse("${ImosysConfig.baseUrl}$endpoint"),
+              headers: {
+                "Accept": "application/json",
+                "Authorization": "Bearer $token",
+                "Content-Type": "application/json"
+              },
+              body: jsonEncode(body ?? const {}))
+          .timeout(timeout ?? _kDefaultRequestTimeout);
+      if (enableLog) {
+        log("response body---------------");
+        log(response.body);
+      }
+      final result = jsonDecode(response.body);
+      if (result["status"] != null && result["status"] == 1) {
+        responseMap = {
+          "status": result["status"] ?? 0,
+          "data": response.body,
+          "statusCode": response.statusCode,
+          "code": result["code"],
+          "msg": result["msg"] ?? ImosysStrings.somethingWentWrong
+        };
+      } else {
+        responseMap = {
+          "status": result["status"] ?? 0,
+          "data": null,
+          "statusCode": response.statusCode,
+          "code": result["code"],
+          "msg": result["msg"] ?? ImosysStrings.somethingWentWrong
+        };
+      }
+      return responseMap;
+    } on SocketException catch (_) {
+      Map<String, dynamic> responseMap = {
+        'status': 0,
+        'data': null,
+        'statusCode': 0,
+        'msg': ImosysStrings.noInternetConnection
+      };
+      return responseMap;
+    } on TimeoutException catch (_) {
+      Map<String, dynamic> responseMap = {
+        'status': 0,
+        'data': null,
+        'statusCode': 0,
+        'msg': ImosysStrings.requestTimedOut
+      };
+      return responseMap;
+    } catch (e) {
+      if (enableLog) log(e.toString());
+      return responseMap;
+    }
+  }
 }

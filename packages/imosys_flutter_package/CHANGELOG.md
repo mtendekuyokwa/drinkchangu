@@ -2,6 +2,7 @@
 
 * Vendored into Drinkchangu from 0.0.20. Every response map now carries the
   server's `code` (e.g. `POOL_FULL`) so apps can switch on it when `status` is 0.
+  Adds `deleteWithAuthorizationWithObjectBody` for DELETEs that need a body.
   Worth upstreaming.
 
 
