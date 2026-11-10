@@ -485,15 +485,25 @@ List<DemoRoute> demoRoutes(DemoStore s) {
       return {'deleted': true};
     }),
 
-    // --- notifications (filled in by the notifications slice)
+    // --- notifications
     DemoRoute(
       'GET',
       '/v1/me/notifications',
       (_) => {
-        'items': <Object>[],
-        'unread': 0,
-        'drinkAlerts': {'today': 0, 'limit': 3},
+        'items': [for (final n in s.notes) n.toJson()],
+        'unread': s.notes.where((n) => !n.read).length,
+        'drinkAlerts': {
+          'today': s.notes.where((n) => n.type == 'DRINK_ALERT').length,
+          'limit': 3,
+        },
       },
     ),
+    DemoRoute('POST', '/v1/me/notifications/read', (r) {
+      final ids = (r.body['ids'] as List?)?.cast<String>();
+      for (final n in s.notes) {
+        if (ids == null || ids.contains(n.id)) n.read = true;
+      }
+      return {'ok': true};
+    }),
   ];
 }

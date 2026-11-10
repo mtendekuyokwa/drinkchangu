@@ -376,4 +376,23 @@ class Strings {
   static const String bioHint =
       'Gin and good playlists. Usually around Area 47 after work.';
   static const String saved = 'Saved';
+
+  // Notifications
+  static const String whats = "What's";
+  static const String pouring = 'pouring';
+  static const String markAllRead = 'Mark all read';
+  static const String now = 'Now';
+  static const String earlierToday = 'Earlier today';
+  static const String older = 'Older';
+  static String drinkAlertsToday(int today, int limit) =>
+      'Drink alerts: $today of $limit today';
+  static const String nothingYet =
+      "Nothing yet. When someone nearby starts a pool for your drinks, it shows up here.";
+  static String ago(Duration d) => d.inMinutes < 1
+      ? 'now'
+      : d.inMinutes < 60
+      ? '${d.inMinutes}m'
+      : d.inHours < 24
+      ? '${d.inHours}h'
+      : '${d.inDays}d';
 }

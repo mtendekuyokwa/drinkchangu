@@ -8,6 +8,8 @@ import '../../feature_discover/providers/discover_provider.dart';
 import '../../feature_discover/screens/discover_screen.dart';
 import '../../feature_mood/screens/mood_screen.dart';
 import '../../feature_login/providers/session_provider.dart';
+import '../../feature_notifications/providers/notifications_provider.dart';
+import '../../feature_notifications/screens/notifications_screen.dart';
 import '../../feature_pools/models/pool_detail.dart';
 import '../../feature_pools/providers/my_pools_provider.dart';
 import '../../feature_pools/screens/funded_screen.dart';
@@ -18,7 +20,6 @@ import '../../feature_verification/screens/verify_screen.dart';
 import '../functions/app_services.dart';
 import '../models/drink_category.dart';
 import 'floating_nav.dart';
-import 'headline.dart';
 import 'load_error.dart';
 
 /// The signed-in app: four tabs under a floating nav, with Mood in the
@@ -34,6 +35,9 @@ class AppShell extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(
           create: (_) => MyPoolsProvider(api: services.api)..load(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => NotificationsProvider(api: services.api)..load(),
         ),
         ChangeNotifierProvider(
           create: (_) => DiscoverProvider(
@@ -111,6 +115,7 @@ class _ShellState extends State<_Shell> {
 
   void _select(int index) {
     if (index == 1) context.read<MyPoolsProvider>().load();
+    if (index == 2) context.read<NotificationsProvider>().load();
     setState(() => _current = index);
   }
 
@@ -130,7 +135,7 @@ class _ShellState extends State<_Shell> {
                   onStartPool: _startPool,
                 ),
                 MyPoolsScreen(onOpen: (card) => _openPool(card.id)),
-                const _Placeholder(Strings.navAlerts),
+                NotificationsScreen(onOpenPool: (id) => _openPool(id)),
                 ProfileScreen(onVerify: _verify),
               ],
             ),
@@ -144,25 +149,10 @@ class _ShellState extends State<_Shell> {
               current: _current,
               onTab: _select,
               onMood: _mood,
+              badges: {2: context.watch<NotificationsProvider>().unread},
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.gutter),
-        child: Headline(light: '', bold: title, size: 32),
       ),
     );
   }

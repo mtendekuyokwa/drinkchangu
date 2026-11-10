@@ -5,6 +5,7 @@ import 'dart:math' as math;
 class DemoStore {
   DemoStore({
     required this.me,
+    this.notes = const [],
     required this.people,
     required this.venues,
     required this.pools,
@@ -226,7 +227,60 @@ class DemoStore {
         members: [member('p-alinafe', 5500, role: 'HOST')],
       ),
     ];
+    DemoNote note(
+      String id,
+      String type,
+      String title,
+      String body,
+      Duration ago, {
+      String? poolId,
+      bool read = false,
+    }) => DemoNote(
+      id,
+      type,
+      title,
+      body,
+      t.subtract(ago),
+      poolId: poolId,
+      read: read,
+    );
+    final notes = [
+      note(
+        'n1',
+        'DRINK_ALERT',
+        'Someone wants gin, 200 m away',
+        "Gordon's at Chipiku Area 47 · 2 spots",
+        const Duration(minutes: 2),
+        poolId: 'pool-gordons',
+      ),
+      note(
+        'n2',
+        'ROUND_SUGGESTED',
+        'Kondwani suggested round 2',
+        'Castle Lager, crate of 12 at Kumbali',
+        const Duration(minutes: 8),
+        poolId: 'pool-party',
+      ),
+      note(
+        'n3',
+        'POOL_JOINED',
+        'Alinafe joined the wine pool',
+        'Chipped in 5,500 MWK',
+        const Duration(hours: 2),
+        poolId: 'pool-wine',
+        read: true,
+      ),
+      note(
+        'n4',
+        'VERIFICATION_RESULT',
+        'We got your ID and selfie',
+        'A person is checking them now.',
+        const Duration(days: 1, hours: 3),
+        read: true,
+      ),
+    ];
     return DemoStore(
+      notes: notes,
       me: DemoMe(id: 'me', name: 'Chikondi Kachale'),
       people: people,
       venues: venues,
@@ -235,6 +289,7 @@ class DemoStore {
   }
 
   final DemoMe me;
+  final List<DemoNote> notes;
   final List<DemoPerson> people;
   final List<DemoVenue> venues;
   final List<DemoPool> pools;
@@ -607,4 +662,35 @@ class DemoPool {
             },
     };
   }
+}
+
+class DemoNote {
+  DemoNote(
+    this.id,
+    this.type,
+    this.title,
+    this.body,
+    this.createdAt, {
+    this.poolId,
+    this.read = false,
+  });
+
+  final String id;
+  final String type;
+  final String title;
+  final String body;
+  final DateTime createdAt;
+  final String? poolId;
+  bool read;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'type': type,
+    'title': title,
+    'body': body,
+    'poolId': poolId,
+    'partyId': null,
+    'read': read,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+  };
 }
