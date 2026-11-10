@@ -5,6 +5,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
+import { ApiExceptionFilter, EnvelopeInterceptor } from './common/envelope.js';
 
 export const API_PREFIX = 'v1';
 
@@ -15,6 +16,9 @@ export function configureApp(app: INestApplication): INestApplication {
   app.use(helmet());
   app.setGlobalPrefix(API_PREFIX, { exclude: ['health'] });
   app.enableCors();
+  // The iMoSyS envelope: { status, data, msg } (+ code on errors).
+  app.useGlobalInterceptors(new EnvelopeInterceptor());
+  app.useGlobalFilters(new ApiExceptionFilter());
   return app;
 }
 

@@ -11,7 +11,7 @@ Tinder-inspired Flutter app (Malawi, MWK) where nearby people pool money for alc
 ## Backend (`backend/`)
 - NestJS 12 (ESM) + Prisma 7 on libSQL (SQLite locally, Turso in prod) + Firebase Auth/Firestore, deployed to Vercel. See `backend/README.md`.
 - Pool business rules are pure functions in `backend/src/pools/pool.rules.ts`. Change them there and test them in `pool.rules.spec.ts`.
-- API errors are `{ code, message }`. The Flutter app should switch on `code`.
+- Responses use the iMoSyS envelope: `{ status: 1, data, msg }` or `{ status: 0, data: null, msg, code }` (`src/common/envelope.ts`). The Flutter app switches on `code`. E2E tests unwrap it in `test/test-app.ts`.
 - Run `npm test`, `npm run test:e2e`, `npm run lint` and `npm run typecheck` in `backend/` before calling backend work done.
 - Prisma blocks destructive commands (`db push --force-reset`, `migrate reset`) when run by an AI agent. The e2e suite uses a fresh temp DB instead, so never work around that block.
 - Migrations: `npx prisma migrate dev --name <x>` then `npx prisma generate`. If migrate dev stops on a warning it can't confirm non-interactively, check that the change is safe, write the SQL with `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` into a new `prisma/migrations/<timestamp>_<name>/migration.sql`, then run `prisma migrate deploy`.

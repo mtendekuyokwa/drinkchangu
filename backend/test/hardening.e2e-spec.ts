@@ -1,3 +1,4 @@
+import request from 'supertest';
 import {
   createTestApp,
   inHours,
@@ -38,6 +39,34 @@ describe('Hardening: headers, rate limits, account deletion (e2e)', () => {
         })
         .expect(201)
     ).body.id as string;
+
+  it('answers in the iMoSyS envelope, with a code on errors', async () => {
+    const server = ctx.app.getHttpServer();
+    const ok = await request(server).get('/health').expect(200);
+    expect(ok.body).toEqual({ status: 1, data: { ok: true }, msg: 'OK' });
+
+    const denied = await request(server).get('/v1/me').expect(401);
+    expect(denied.body).toEqual({
+      status: 0,
+      data: null,
+      msg: 'Sign in first.',
+      code: 'AUTH_REQUIRED',
+    });
+
+    const invalid = await request(server)
+      .put('/v1/me/onboarding')
+      .set('Authorization', 'Bearer luka')
+      .send({ dateOfBirth: 'soon' })
+      .expect(400);
+    expect(invalid.body).toMatchObject({ status: 0, data: null, code: 'VALIDATION_FAILED' });
+    expect(invalid.body.issues.length).toBeGreaterThan(0);
+
+    const missing = await request(server)
+      .get('/v1/nothing-here')
+      .set('Authorization', 'Bearer luka')
+      .expect(404);
+    expect(missing.body).toMatchObject({ status: 0, code: 'NOT_FOUND' });
+  });
 
   it('sends security headers', async () => {
     const res = await ctx.api().get('/health').expect(200);

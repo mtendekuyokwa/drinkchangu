@@ -74,7 +74,14 @@ scripts/          dev database (sqld) token and server, remote migrations
 test/             e2e tests (fresh temp SQLite per run; Firebase, Storage and FCM faked)
 ```
 
-Business rules are pure functions in `src/pools/pool.rules.ts`, unit-tested without a database. Services load data, call a rule, then write. Errors always look like `{ "code": "POOL_FULL", "message": "No spots left." }`, so the app can switch on `code`.
+Business rules are pure functions in `src/pools/pool.rules.ts`, unit-tested without a database. Services load data, call a rule, then write. Every response uses the iMoSyS envelope that the app's `ImosysAPI` reads (`src/common/envelope.ts`):
+
+```json
+{ "status": 1, "data": { "...": "payload" }, "msg": "OK" }
+{ "status": 0, "data": null, "msg": "No spots left.", "code": "POOL_FULL" }
+```
+
+The app switches on `code` and can show `msg`. Validation failures also carry `issues`. Errors that don't come from a rule get a default code: `VALIDATION_FAILED`, `AUTH_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED` or `INTERNAL`. The endpoint tables below describe `data`.
 
 ## API (v1)
 

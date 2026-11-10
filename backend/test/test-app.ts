@@ -111,7 +111,7 @@ export async function createTestApp(): Promise<TestContext> {
 
   const api = (uid?: string) => {
     const auth = (req: request.Test) =>
-      uid ? req.set('Authorization', `Bearer ${uid}`) : req;
+      unwrapEnvelope(uid ? req.set('Authorization', `Bearer ${uid}`) : req);
     return {
       get: (path: string) => auth(request(server).get(path)),
       post: (path: string, body: object = {}) =>
@@ -144,6 +144,23 @@ export async function createTestApp(): Promise<TestContext> {
       hits.clear();
     },
   };
+}
+
+/**
+ * The API answers in the iMoSyS envelope ({ status, data, msg, code }). Tests
+ * read the payload directly: success bodies become `data`, failures become
+ * `{ code, message, issues }`. hardening.e2e-spec.ts checks the raw envelope.
+ */
+function unwrapEnvelope(req: request.Test): request.Test {
+  req.on('response', (res: { body: unknown }) => {
+    const body = res.body as Record<string, unknown> | null;
+    if (!body || typeof body !== 'object' || !('status' in body) || !('msg' in body)) return;
+    res.body =
+      body['status'] === 1
+        ? body['data']
+        : { code: body['code'], message: body['msg'], issues: body['issues'] };
+  });
+  return req;
 }
 
 /** Wipes every table, children first. */
