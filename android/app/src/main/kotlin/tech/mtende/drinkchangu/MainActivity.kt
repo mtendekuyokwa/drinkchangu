@@ -1,4 +1,4 @@
-package com.example.drinkchangu
+package tech.mtende.drinkchangu
 
 import io.flutter.embedding.android.FlutterActivity
 

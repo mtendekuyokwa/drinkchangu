@@ -1,69 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:imosys_flutter_package/imosys_flutter_package.dart';
+import 'package:provider/provider.dart';
 
-// TODO: replace with the real API base URL.
-const String apiBaseUrl = 'https://api.example.com';
+import 'common/functions/api_client.dart';
+import 'common/functions/app_services.dart';
+import 'constants/app_sizes.dart';
+import 'constants/app_theme.dart';
+import 'constants/fonts.dart';
+import 'constants/strings.dart';
+import 'feature_login/providers/session_provider.dart';
+import 'feature_login/widgets/session_gate.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  ImosysConfig.setBaseUrl(apiBaseUrl);
-
-  runApp(
-    ImosysAppWrapper(
-      config: ImosysConfig(
-        defaultFontSize: 14,
-        defaultFontColor: Colors.black87,
-        primaryColor: Colors.deepPurple,
-        defaultHorizontalPadding: 16,
-        defaultVerticalPadding: 12,
-        defaultHorizontalMargin: 16,
-        defaultVerticalMargin: 8,
-        defaultContainerRadius: 12,
-        primaryButtonBackgroundColor: Colors.deepPurple,
-        primaryButtonTextColor: Colors.white,
-        circularProgressColor: Colors.deepPurple,
-      ),
-      child: const MyApp(),
-    ),
-  );
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
+  final services = await AppServices.start();
+  runApp(DrinkchanguApp(services: services));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class DrinkchanguApp extends StatelessWidget {
+  const DrinkchanguApp({super.key, required this.services});
+
+  final AppServices services;
 
   @override
   Widget build(BuildContext context) {
-    final config = ImosysAppWrapper.of(context);
-    return MaterialApp(
-      title: 'Drinkchangu',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: config.primaryColor),
-      ),
-      home: const HomePage(),
-    );
-  }
-}
-
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const ImosysTextWidget(text: 'Hello, Imosys!'),
-              const SizedBox(height: 16),
-              ImosysButton(
-                text: 'Get started',
-                onTap: () {},
-              ),
-            ],
+    return MultiProvider(
+      providers: [
+        Provider<AppServices>.value(value: services),
+        Provider<ApiClient>.value(value: services.api),
+        ChangeNotifierProvider(
+          create: (_) =>
+              SessionProvider(auth: services.auth, api: services.api)..start(),
+        ),
+      ],
+      child: ImosysAppWrapper(
+        config: ImosysConfig(
+          defaultFontSize: 15,
+          defaultFontFamily: Fonts.interTight,
+          defaultFontColor: AppTheme.ink,
+          primaryColor: AppTheme.ink,
+          defaultHorizontalPadding: AppSizes.gutter,
+          defaultVerticalPadding: AppSizes.section,
+          defaultHorizontalMargin: AppSizes.gutter,
+          defaultVerticalMargin: AppSizes.section,
+          defaultContainerRadius: AppSizes.radiusOption,
+          primaryButtonBackgroundColor: AppTheme.ink,
+          primaryButtonTextColor: AppTheme.card,
+          circularProgressColor: AppTheme.ink,
+          themeMode: ThemeMode.light,
+          semanticColors: const ImosysSemanticColors(
+            background: AppTheme.canvas,
+            surface: AppTheme.card,
+            onSurface: AppTheme.ink,
           ),
+        ),
+        child: MaterialApp(
+          title: Strings.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          themeMode: ThemeMode.light,
+          home: const SessionGate(),
         ),
       ),
     );

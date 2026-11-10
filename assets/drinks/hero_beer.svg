@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 270">
+        <ellipse cx="110" cy="262" rx="90" ry="6" fill="#0E0E0E" opacity="0.08"></ellipse>
+        <rect x="66" y="6" width="32" height="10" rx="3" fill="#D9D9D2"></rect>
+        <path d="M68 14 H96 V64 C96 78 120 88 120 108 V246 C120 254 114 260 106 260 H58 C50 260 44 254 44 246 V108 C44 88 68 78 68 64 Z" fill="#2E7D32"></path>
+        <rect x="44" y="140" width="76" height="62" fill="#F6E27A"></rect>
+        <text x="82" y="168" text-anchor="middle" font-family="InterTight" font-size="13" font-weight="800" fill="#0E0E0E">LAGER</text>
+        <text x="82" y="186" text-anchor="middle" font-family="InterTight" font-size="9" font-weight="500" fill="#0E0E0E">CRATE OF 12</text>
+        <rect x="52" y="100" width="7" height="140" rx="3.5" fill="#FFFFFF" opacity="0.28"></rect>
+        <path d="M136 160 L144 258 H192 L200 160 Z" fill="#FFFFFF" fill-opacity="0.4"></path>
+        <path d="M139 186 L144 258 H192 L197 186 Z" fill="#F2B33D"></path>
+        <path d="M138 176 C146 168 156 182 164 174 C172 166 182 180 198 172 L197 188 H139 Z" fill="#FFFDF3"></path>
+        <path d="M136 160 L144 258 H192 L200 160" fill="none" stroke="#BDBDB6" stroke-width="2"></path>
+      </svg>

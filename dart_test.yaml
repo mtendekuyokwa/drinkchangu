@@ -1,0 +1,6 @@
+tags:
+  screenshots:
+    # Renders screens to test/screens/goldens/*.png for a visual check. Pixel
+    # output differs between machines, so it's skipped in normal runs:
+    # flutter test --run-skipped --update-goldens --tags screenshots
+    skip: "Visual check only; run on demand."
