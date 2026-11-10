@@ -1,4 +1,5 @@
 import 'package:drinkchangu/constants/strings.dart';
+import 'package:drinkchangu/feature_pools/screens/pool_screen.dart';
 import 'package:drinkchangu/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +36,10 @@ void main() {
         .where((p) => p.memberFor('me') != null)
         .toList();
     expect(joined, hasLength(1));
+    // A join that doesn't fill the glass opens the pool.
+    expect(find.byType(PoolScreen), findsOneWidget);
+    await tester.tap(find.byTooltip(Strings.back));
+    await tester.pumpAndSettle();
     expect(find.text(Strings.positionDetails(3, total)), findsOneWidget);
   });
 
