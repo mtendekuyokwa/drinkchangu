@@ -239,6 +239,12 @@ class DemoStore {
   final List<DemoVenue> venues;
   final List<DemoPool> pools;
 
+  /// People the demo user blocked.
+  final Set<String> blocked = {'p-limbani'};
+
+  /// When the demo user sent their verification photos.
+  DateTime? verificationSentAt;
+
   /// Pool id -> when the user swiped it away.
   final Map<String, DateTime> skipped = {};
 

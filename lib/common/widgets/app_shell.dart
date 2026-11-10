@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../constants/app_sizes.dart';
-import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
 import '../../feature_create_pool/screens/create_pool_screen.dart';
 import '../../feature_discover/providers/discover_provider.dart';
@@ -14,6 +13,8 @@ import '../../feature_pools/providers/my_pools_provider.dart';
 import '../../feature_pools/screens/funded_screen.dart';
 import '../../feature_pools/screens/my_pools_screen.dart';
 import '../../feature_pools/screens/pool_screen.dart';
+import '../../feature_profile/screens/profile_screen.dart';
+import '../../feature_verification/screens/verify_screen.dart';
 import '../functions/app_services.dart';
 import '../models/drink_category.dart';
 import 'floating_nav.dart';
@@ -67,7 +68,7 @@ class _ShellState extends State<_Shell> {
 
   int _current = 0;
 
-  void _verify() => showSnack(context, Strings.verificationSoon);
+  void _verify() => VerifyScreen.open(context);
 
   Future<void> _openPool(String id, {PoolDetail? initial}) async {
     await PoolScreen.open(
@@ -130,7 +131,7 @@ class _ShellState extends State<_Shell> {
                 ),
                 MyPoolsScreen(onOpen: (card) => _openPool(card.id)),
                 const _Placeholder(Strings.navAlerts),
-                const _ProfilePlaceholder(),
+                ProfileScreen(onVerify: _verify),
               ],
             ),
           ),
@@ -162,35 +163,6 @@ class _Placeholder extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSizes.gutter),
         child: Headline(light: '', bold: title, size: 32),
-      ),
-    );
-  }
-}
-
-class _ProfilePlaceholder extends StatelessWidget {
-  const _ProfilePlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final session = context.watch<SessionProvider>();
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.gutter),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Headline(light: '', bold: session.me?.name ?? '', size: 32),
-            const SizedBox(height: 20),
-            OutlinedButton(
-              onPressed: session.signOut,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.ink,
-                shape: const StadiumBorder(),
-              ),
-              child: const Text(Strings.signOut),
-            ),
-          ],
-        ),
       ),
     );
   }

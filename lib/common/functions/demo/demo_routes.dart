@@ -391,6 +391,100 @@ List<DemoRoute> demoRoutes(DemoStore s) {
       return pool.detail(s);
     }),
 
+    // --- verification
+    DemoRoute('GET', '/v1/me/verification', (_) {
+      // The demo's "admin" approves a few seconds after you send.
+      final sent = s.verificationSentAt;
+      if (s.me.verificationStatus == 'PENDING' &&
+          sent != null &&
+          now().difference(sent).inSeconds >= 8) {
+        s.me.verificationStatus = 'VERIFIED';
+      }
+      return {
+        'status': s.me.verificationStatus,
+        'latest': sent == null
+            ? null
+            : {
+                'id': 'ver-1',
+                'status': s.me.verificationStatus == 'VERIFIED'
+                    ? 'APPROVED'
+                    : 'PENDING',
+                'submittedAt': sent.toUtc().toIso8601String(),
+                'reviewedAt': null,
+                'rejectReason': null,
+              },
+      };
+    }),
+    DemoRoute('POST', '/v1/me/verification', (_) {
+      if (s.me.verificationStatus == 'VERIFIED' ||
+          s.me.verificationStatus == 'PENDING') {
+        throw const DemoFailure(
+          409,
+          'ALREADY_SUBMITTED',
+          "You've already sent your photos.",
+        );
+      }
+      Map<String, Object> link(String what) => {
+        'url': 'https://storage.example/demo/$what.jpg',
+        'method': 'PUT',
+        'headers': {'Content-Type': 'image/jpeg'},
+      };
+      return {
+        'id': 'ver-1',
+        'expiresAt': now()
+            .add(const Duration(minutes: 15))
+            .toUtc()
+            .toIso8601String(),
+        'uploads': {'id': link('id'), 'selfie': link('selfie')},
+      };
+    }),
+    DemoRoute('POST', '/v1/me/verification/$_id/submit', (_) {
+      s.me.verificationStatus = 'PENDING';
+      s.verificationSentAt = now();
+      return {
+        'status': 'PENDING',
+        'latest': {
+          'id': 'ver-1',
+          'status': 'PENDING',
+          'submittedAt': now().toUtc().toIso8601String(),
+          'reviewedAt': null,
+          'rejectReason': null,
+        },
+      };
+    }),
+
+    // --- safety and account
+    DemoRoute(
+      'GET',
+      '/v1/me/blocks',
+      (_) => [
+        for (final id in s.blocked)
+          if (s.person(id) case final p?)
+            {'id': p.id, 'name': p.name, 'photoUrl': null, 'blockedAt': null},
+      ],
+    ),
+    DemoRoute('POST', '/v1/users/$_id/block', (r) {
+      s.blocked.add(r.params[0]);
+      return {'ok': true};
+    }),
+    DemoRoute('DELETE', '/v1/users/$_id/block', (r) {
+      s.blocked.remove(r.params[0]);
+      return {'ok': true};
+    }),
+    DemoRoute('DELETE', '/v1/me', (r) {
+      if (r.body['confirm'] != 'DELETE') {
+        throw const DemoFailure(
+          400,
+          'CONFIRM_DELETE',
+          'Type DELETE to confirm.',
+        );
+      }
+      s.me
+        ..onboarded = false
+        ..name = 'Deleted user';
+      return {'deleted': true};
+    }),
+
     // --- notifications (filled in by the notifications slice)
     DemoRoute(
       'GET',

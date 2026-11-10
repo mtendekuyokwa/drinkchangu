@@ -9,6 +9,8 @@ import '../../feature_login/functions/firebase_auth_gateway.dart';
 import '../../feature_onboarding/functions/current_location.dart';
 import 'api_client.dart';
 import 'demo/demo_server.dart';
+import 'photo_upload.dart';
+import 'pick_photo.dart';
 
 /// The backend, sign-in and location the app runs against. Live when
 /// Firebase starts (after `flutterfire configure` adds google-services.json);
@@ -19,6 +21,8 @@ class AppServices {
     required this.auth,
     required this.demo,
     required this.locate,
+    this.upload = demoPhotoUpload,
+    this.pickPhoto = imagePickerPhoto,
   });
 
   factory AppServices.demo() => AppServices(
@@ -35,6 +39,12 @@ class AppServices {
   /// Reads the phone's position (see [currentLocation]).
   final Future<LocationResult> Function() locate;
 
+  /// Puts verification photos into storage through signed links.
+  final PhotoUpload upload;
+
+  /// The camera or gallery (tests swap in a fake).
+  final PickPhoto pickPhoto;
+
   static Future<AppServices> start() async {
     if (Endpoints.forceDemo) return AppServices.demo();
     try {
@@ -50,6 +60,7 @@ class AppServices {
       auth: auth,
       demo: false,
       locate: () => currentLocation(demo: false),
+      upload: httpPhotoUpload,
     );
   }
 }

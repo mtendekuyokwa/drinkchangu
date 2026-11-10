@@ -290,4 +290,90 @@ class Strings {
   static const String poolPosted =
       'Pool posted. People nearby can swipe on it now.';
   static const String everything = 'Everything';
+
+  // Verification
+  static const String unverified = 'Unverified';
+  static const String pendingReview = 'Being checked';
+  static const String verified = 'Verified';
+  static const String getVerifiedLink = 'Unverified · get verified →';
+  static const String pendingLink = 'Being checked · usually within a day';
+  static const String rejectedLink = 'Not verified · try again →';
+  static const String get = 'Get';
+  static const String verifiedComma = 'verified,';
+  static const String getBetter = 'get better';
+  static const String matches = 'matches';
+  static const String perkDeckFirst = 'Your pools show up first in decks';
+  static const String perkJoinVerified = 'Join verified-only pools';
+  static const String perkAlertsFirst = 'Get drink alerts before everyone else';
+  static const String step1 = 'Step 1';
+  static const String step2 = 'Step 2';
+  static const String anyId = 'Any ID';
+  static const String uploadOrPhoto = 'Upload or take a photo';
+  static const String liveSelfie = 'Live selfie';
+  static const String cameraOnly = 'Camera only, no gallery';
+  static const String reviewNote =
+      "A real person checks it, usually within a day. We delete your photos once they've been checked and keep only the result.";
+  static const String addMyId = 'Add my ID';
+  static const String takeMySelfie = 'Take my selfie';
+  static const String sendForReview = 'Send for review';
+  static const String notNow = 'Not now';
+  static const String idAdded = 'ID added';
+  static const String takePhoto = 'Take a photo';
+  static const String chooseFromGallery = 'Choose from gallery';
+  static const String selfieLight = 'Look straight';
+  static const String selfieBold = 'at the camera';
+  static const String selfieBody =
+      "Selfies have to be taken live, so you can't pick one from your gallery. Good light helps.";
+  static const String takeSelfie = 'Take selfie';
+  static const String uploadFailed =
+      "Couldn't upload the photo. Check your connection and try again.";
+  static const String checkingLight = "We're";
+  static const String checkingBold = 'checking';
+  static const String checkingBody =
+      "A real person is comparing your ID and selfie. You'll get a notification when it's done, usually within a day.";
+  static const String verifiedLight = "You're";
+  static const String verifiedBold = 'verified';
+  static const String verifiedBody =
+      'Your pools show up first, verified-only pools are open to you, and your photos have been deleted.';
+  static const String done = 'Done';
+  static const Map<String, String> rejectReasons = {
+    'ID_UNREADABLE':
+        "We couldn't read your ID. Try a sharper photo in good light.",
+    'FACE_MISMATCH': "Your selfie didn't match the ID photo.",
+    'DOB_MISMATCH': "The birthday on your ID didn't match your profile.",
+    'UNDER_AGE': 'Drinkchangu is for 18 and over.',
+    'NOT_LIVE':
+        'The selfie has to be taken live, not a photo of a photo or screen.',
+    'OTHER': "We couldn't verify you this time.",
+  };
+
+  // Profile
+  static const String edit = 'Edit';
+  static const String showedUpStat = 'showed up';
+  static const String poolsJoined = 'pools joined';
+  static String fromRatings(int n) =>
+      n == 1 ? 'from 1 rating' : 'from $n ratings';
+  static const String noRatingsYet = 'no ratings yet';
+  static const String drinks = 'Drinks';
+  static const String drinkAlerts = 'Drink alerts';
+  static const String upToThreeADay = 'Up to 3 a day';
+  static const String distance = 'Distance';
+  static String km(num km) => '${km.round()} km';
+  static const String usualShare = 'Usual share';
+  static const String blockedPeople = 'Blocked people';
+  static const String unblock = 'Unblock';
+  static const String nobodyBlocked = "You haven't blocked anyone.";
+  static const String logOut = 'Log out';
+  static const String deleteAccount = 'Delete my account';
+  static const String deleteTitle = 'Delete your account?';
+  static const String deleteBody =
+      'Your profile is wiped, pools you host are stopped and you are signed out. This cannot be undone. Type DELETE to confirm.';
+  static const String deleteWord = 'DELETE';
+  static const String delete = 'Delete';
+  static const String cancel = 'Cancel';
+  static const String name = 'Name';
+  static const String bio = 'About you';
+  static const String bioHint =
+      'Gin and good playlists. Usually around Area 47 after work.';
+  static const String saved = 'Saved';
 }
