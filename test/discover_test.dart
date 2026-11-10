@@ -1,7 +1,6 @@
 import 'package:drinkchangu/constants/strings.dart';
 import 'package:drinkchangu/feature_pools/screens/pool_screen.dart';
 import 'package:drinkchangu/main.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'screens/screenshot_support.dart';
