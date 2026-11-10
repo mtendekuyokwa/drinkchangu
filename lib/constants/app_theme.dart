@@ -63,6 +63,13 @@ class AppTheme {
       splashFactory: InkSparkle.splashFactory,
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        // Clear of the floating nav and the pool actions bar.
+        insetPadding: const EdgeInsets.fromLTRB(
+          AppSizes.gutter,
+          0,
+          AppSizes.gutter,
+          100,
+        ),
         backgroundColor: ink,
         contentTextStyle: const TextStyle(
           fontFamily: Fonts.interTight,

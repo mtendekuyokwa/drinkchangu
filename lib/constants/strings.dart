@@ -147,4 +147,89 @@ class Strings {
 
   static const String verificationSoon =
       'Verification opens from your profile badge.';
+
+  // Pool details
+  static const String poolChat = 'Pool chat';
+  static const String share = 'Share';
+  static String ofTotalMwk(String total) => 'of $total MWK';
+  static String spotsLeft(int n) => n == 1 ? '1 spot left' : '$n spots left';
+  static const String noSpotsLeft = 'No spots left';
+  static String toFill(String amount) => '$amount to fill the glass';
+  static const String glassFull = 'Glass is full';
+  static const String meetAndPay = 'Meet up and pay together';
+  static String drinksAt(String distance) => 'Drinks · $distance';
+  static const String drinksHere = 'Drinks right here';
+  static const String privateAddressHidden = 'A private place';
+  static const String privateAddressHint = 'The address shows once you join';
+  static const String the = 'The';
+  static const String crew = 'crew';
+  static String crewCount(int count, int max, int verified) =>
+      '$count of $max · $verified verified';
+  static const String you = 'You';
+  static const String host = 'Host';
+  static const String cohost = 'Co-host';
+  static const String yourPledge = 'Your pledge';
+  static const String change = 'Change';
+  static const String changePledge = 'Change pledge';
+  static const String save = 'Save';
+  static const String openChat = 'Open the chat';
+  static const String leavePool = 'Leave pool';
+  static String leaveLate(String time) =>
+      'Leaving now counts as a late leave (free until $time).';
+  static const String leaveConfirm = 'Leave this pool?';
+  static const String leaveBody =
+      'Your pledge is dropped and the crew gets a notification.';
+  static const String leave = 'Leave';
+  static const String stay = 'Stay';
+  static const String leftPool = "You've left the pool.";
+  static const String stopPool = 'Stop pool';
+  static const String youreHosting = "You're hosting";
+  static const String stopThis = 'Stop this';
+  static const String poolQ = 'pool?';
+  static String stopBody(int people) =>
+      "All $people ${people == 1 ? 'person gets' : 'people get'} a notification straight away. No money has changed hands, so there's nothing to refund.";
+  static const String stopReasonPrompt = 'Reason (optional, shown to the crew)';
+  static const Map<String, String> stopReasons = {
+    'PLANS_CHANGED': 'Plans changed',
+    'NOT_ENOUGH_PEOPLE': 'Not enough people',
+    'VENUE_CLOSED': 'Venue closed',
+    'SOMETHING_CAME_UP': 'Something came up',
+  };
+  static const String stopNow = 'Stop pool now';
+  static const String keepGoing = 'Keep it going';
+  static const String poolStopped = 'This pool was stopped';
+  static const String poolEnded = 'This pool has ended';
+  static const String chatSoon = 'Chat opens once Firebase is set up.';
+  static String shareMessage(String drink, String when, String url) =>
+      "I'm pooling for $drink, $when. Chip in: $url";
+
+  // Funded
+  static const String funded = 'FUNDED';
+  static const String glass = 'Glass';
+  static const String fullBang = 'full!';
+  static String fundedBody(String amount, int people, String drink) =>
+      '$amount MWK pledged by $people of you.\n$drink is happening.';
+  static String meetAt(String place) => 'Meet at $place';
+  static const String payAtTill = 'Pay at the till together';
+  static String payThenOn(String place) => 'Pay at the till, then on to $place';
+  static const String close = 'Close';
+
+  // My pools
+  static const String my = 'My';
+  static const String pools = 'pools';
+  static String comingUp(int n) => 'Coming up · $n';
+  static String hosting(int n) => 'Hosting · $n';
+  static const String past = 'Past';
+  static const String liveNow = 'Live now';
+  static String roundSummary(int round, String drink, int pct) =>
+      'Round $round · $drink · $pct% full';
+  static String poolProgress(int pct, int count, int max) =>
+      '$pct% full · $count of $max going';
+  static String showedUp(int showed, int total) =>
+      "You've shown up to $showed of $total";
+  static const String nothingComingUp =
+      'Nothing coming up. Swipe right on a pool, or start your own.';
+  static const String notHosting =
+      "You're not hosting anything. Tap Mood to start a pool.";
+  static const String noPast = 'Pools you finish show up here.';
 }

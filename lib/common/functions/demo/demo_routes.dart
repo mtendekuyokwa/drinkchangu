@@ -266,6 +266,24 @@ List<DemoRoute> demoRoutes(DemoStore s) {
       };
     }),
     DemoRoute('GET', '/v1/pools/$_id', (r) => poolOr404(r.params[0]).detail(s)),
+    DemoRoute('GET', '/v1/pools/$_id/share', (r) {
+      final pool = poolOr404(r.params[0]);
+      if (pool.memberFor(s.me.id) == null) {
+        throw const DemoFailure(
+          403,
+          'NOT_A_MEMBER',
+          'Join the pool to share it.',
+        );
+      }
+      final code = pool.id.hashCode.abs().toRadixString(36).toUpperCase();
+      final url = 'https://drinkchangu.mtende.tech/p/$code';
+      return {
+        'code': code,
+        'url': url,
+        'message':
+            "Pooling for ${pool.price.drinkName} at ${pool.buyAt.name}. Chip in: $url",
+      };
+    }),
     DemoRoute('POST', '/v1/pools/$_id/join', (r) {
       needOnboarding();
       final pool = poolOr404(r.params[0]);

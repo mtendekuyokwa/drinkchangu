@@ -2,6 +2,7 @@ import '../../common/functions/api_client.dart';
 import '../../common/models/api_response.dart';
 import '../../common/models/drink_category.dart';
 import '../../constants/endpoints.dart';
+import '../models/my_pools.dart';
 import '../models/pool_card.dart';
 import '../models/pool_detail.dart';
 
@@ -60,6 +61,10 @@ class PoolsApi {
       (await _client.post('${Endpoints.pool(id)}/stop', {
         'reason': ?reason,
       })).parse(_detail);
+
+  Future<ApiResult<MyPools>> mine() async =>
+      (await _client.get(Endpoints.myPools))
+          .parse((d) => MyPools.fromJson(d! as Map));
 
   static PoolDetail _detail(Object? d) => PoolDetail.fromJson(d! as Map);
 }
