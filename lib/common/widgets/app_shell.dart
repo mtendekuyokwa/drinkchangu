@@ -4,7 +4,10 @@ import 'package:provider/provider.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
+import '../../feature_create_pool/screens/create_pool_screen.dart';
+import '../../feature_discover/providers/discover_provider.dart';
 import '../../feature_discover/screens/discover_screen.dart';
+import '../../feature_mood/screens/mood_screen.dart';
 import '../../feature_login/providers/session_provider.dart';
 import '../../feature_pools/models/pool_detail.dart';
 import '../../feature_pools/providers/my_pools_provider.dart';
@@ -12,6 +15,7 @@ import '../../feature_pools/screens/funded_screen.dart';
 import '../../feature_pools/screens/my_pools_screen.dart';
 import '../../feature_pools/screens/pool_screen.dart';
 import '../functions/app_services.dart';
+import '../models/drink_category.dart';
 import 'floating_nav.dart';
 import 'headline.dart';
 import 'load_error.dart';
@@ -23,9 +27,24 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) =>
-          MyPoolsProvider(api: context.read<AppServices>().api)..load(),
+    final services = context.read<AppServices>();
+    final me = context.read<SessionProvider>().me;
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => MyPoolsProvider(api: services.api)..load(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => DiscoverProvider(
+            api: services.api,
+            locate: services.locate,
+            savedLocation: me?.lat != null && me?.lng != null
+                ? (lat: me!.lat!, lng: me.lng!)
+                : null,
+            radiusKm: me?.radiusKm ?? 5,
+          )..load(),
+        ),
+      ],
       child: const _Shell(),
     );
   }
@@ -70,6 +89,25 @@ class _ShellState extends State<_Shell> {
     }
   }
 
+  Future<void> _mood() async {
+    final result = await MoodScreen.open(context);
+    if (result == null || !mounted) return;
+    context.read<DiscoverProvider>().setMood(result.mood);
+    if (result.startPool) {
+      await _startPool(wanted: result.mood.drinks.firstOrNull);
+    } else {
+      setState(() => _current = 0);
+    }
+  }
+
+  Future<void> _startPool({DrinkCategory? wanted}) async {
+    final pool = await CreatePoolScreen.open(context, wanted: wanted);
+    if (pool == null || !mounted) return;
+    showSnack(context, Strings.poolPosted);
+    context.read<DiscoverProvider>().load();
+    await _openPool(pool.card.id, initial: pool);
+  }
+
   void _select(int index) {
     if (index == 1) context.read<MyPoolsProvider>().load();
     setState(() => _current = index);
@@ -88,7 +126,7 @@ class _ShellState extends State<_Shell> {
                   onJoined: _joined,
                   onOpen: (card) => _openPool(card.id),
                   onVerify: _verify,
-                  onStartPool: () => showSnack(context, Strings.notInDemo),
+                  onStartPool: _startPool,
                 ),
                 MyPoolsScreen(onOpen: (card) => _openPool(card.id)),
                 const _Placeholder(Strings.navAlerts),
@@ -104,7 +142,7 @@ class _ShellState extends State<_Shell> {
               tabs: _tabs,
               current: _current,
               onTab: _select,
-              onMood: () => showSnack(context, Strings.notInDemo),
+              onMood: _mood,
             ),
           ),
         ],

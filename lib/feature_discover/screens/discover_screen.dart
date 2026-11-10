@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../common/functions/app_services.dart';
 import '../../common/widgets/circle_icon_button.dart';
 import '../../common/widgets/load_error.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
-import '../../feature_login/providers/session_provider.dart';
 import '../../feature_pools/functions/join_flow.dart';
 import '../../feature_pools/models/pool_card.dart';
 import '../../feature_pools/models/pool_detail.dart';
+import '../models/mood.dart';
 import '../providers/discover_provider.dart';
 import '../widgets/deck_empty.dart';
 import '../widgets/discover_header.dart';
@@ -37,22 +36,7 @@ class DiscoverScreen extends StatelessWidget {
   final VoidCallback onStartPool;
 
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) {
-        final me = context.read<SessionProvider>().me;
-        return DiscoverProvider(
-          api: context.read<AppServices>().api,
-          locate: context.read<AppServices>().locate,
-          savedLocation: me?.lat != null && me?.lng != null
-              ? (lat: me!.lat!, lng: me.lng!)
-              : null,
-          radiusKm: me?.radiusKm ?? 5,
-        )..load();
-      },
-      child: _Discover(screen: this),
-    );
-  }
+  Widget build(BuildContext context) => _Discover(screen: this);
 }
 
 class _Discover extends StatefulWidget {
@@ -65,6 +49,11 @@ class _Discover extends StatefulWidget {
 }
 
 class _DiscoverState extends State<_Discover> {
+  static String _moodLabel(Mood mood) => [
+    if (mood.drinks.isNotEmpty) mood.drinks.map((d) => d.label).join(', '),
+    if (mood.when != MoodWhen.any) mood.when.label,
+  ].join(' · ');
+
   final _deckKey = GlobalKey<SwipeDeckState<PoolCard>>();
 
   Future<void> _onSwiped(PoolCard card, SwipeDirection direction) async {
@@ -136,6 +125,30 @@ class _DiscoverState extends State<_Discover> {
       child: Column(
         children: [
           DiscoverHeader(count: deck.length, onRefresh: discover.load),
+          if (!discover.mood.isEverything)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.gutter,
+                12,
+                AppSizes.gutter,
+                0,
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  label: Text(_moodLabel(discover.mood)),
+                  onDeleted: () => discover.setMood(const Mood()),
+                  deleteButtonTooltipMessage: Strings.clearMood,
+                  backgroundColor: AppTheme.lime,
+                  side: BorderSide.none,
+                  shape: const StadiumBorder(),
+                  labelStyle: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.ink,
+                  ),
+                ),
+              ),
+            ),
           Expanded(child: body),
           if (deck.isNotEmpty)
             Padding(

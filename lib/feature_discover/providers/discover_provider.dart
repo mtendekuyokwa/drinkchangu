@@ -7,40 +7,62 @@ import '../../feature_onboarding/functions/current_location.dart';
 import '../../feature_pools/functions/pools_api.dart';
 import '../../feature_pools/models/pool_card.dart';
 import '../../feature_pools/models/pool_detail.dart';
+import '../models/mood.dart';
 
-/// The swipe deck: pools nearby, best first. Swiping takes the top card
-/// off; a cancelled join puts it back.
+/// The swipe deck: pools nearby, best first, narrowed to the current
+/// [mood]. The whole feed is kept so the Mood screen can count pools per
+/// drink. Swiping takes the top card off; a cancelled join puts it back.
 class DiscoverProvider extends ChangeNotifier {
   DiscoverProvider({
     required ApiClient api,
     required this.locate,
     this.savedLocation,
     this.radiusKm = 5,
-  }) : _pools = PoolsApi(api);
+    DateTime Function()? clock,
+  }) : _pools = PoolsApi(api),
+       _now = clock ?? DateTime.now;
 
   final PoolsApi _pools;
   final Future<LocationResult> Function() locate;
+  final DateTime Function() _now;
 
   /// Where the account was last seen, for when GPS can't answer.
   final ({double lat, double lng})? savedLocation;
   final double radiusKm;
 
-  List<PoolCard> _deck = const [];
+  List<PoolCard> _all = const [];
+  final Set<String> _gone = {};
   int _total = 0;
   bool _loading = false;
+  bool _loaded = false;
   String? _error;
-  Set<DrinkCategory> _mood = const {};
+  Mood _mood = const Mood();
 
-  List<PoolCard> get deck => _deck;
+  /// Cards still to swipe, in the server's order.
+  List<PoolCard> get deck => [
+    for (final c in _all)
+      if (!_gone.contains(c.id) && _mood.matches(c, _now())) c,
+  ];
 
-  /// How many cards the deck started with, for "3 of 12".
+  /// Every pool nearby, before the mood filter.
+  List<PoolCard> get all => _all;
+
+  /// How many cards this deck started with, for "3 of 12".
   int get total => _total;
 
   /// 1-based position of the top card.
-  int get position => _total - _deck.length + 1;
+  int get position => _total - deck.length + 1;
   bool get loading => _loading;
+  bool get loaded => _loaded;
   String? get error => _error;
-  Set<DrinkCategory> get mood => _mood;
+  Mood get mood => _mood;
+
+  /// Pools nearby for [category] at [when], for the Mood screen.
+  int countFor(DrinkCategory category, MoodWhen when) => _all
+      .where(
+        (c) => c.category == category && Mood(when: when).matches(c, _now()),
+      )
+      .length;
 
   Future<void> load() async {
     _loading = true;
@@ -58,47 +80,46 @@ class DiscoverProvider extends ChangeNotifier {
       lat: at.lat,
       lng: at.lng,
       radiusKm: radiusKm,
-      categories: _mood,
     );
     _loading = false;
     if (result.ok) {
-      _deck = result.value!;
-      _total = _deck.length;
+      _all = result.value!;
+      _gone.clear();
+      _loaded = true;
+      _total = deck.length;
     } else {
       _error = result.message;
     }
     notifyListeners();
   }
 
-  /// "I'm in the mood for…": only these drinks (empty for everything).
-  Future<void> setMood(Set<DrinkCategory> mood) async {
-    _mood = Set.unmodifiable(mood);
-    await load();
+  /// "I'm in the mood for…": narrows the deck and starts it over.
+  void setMood(Mood mood) {
+    _mood = mood;
+    _gone.clear();
+    _total = deck.length;
+    notifyListeners();
   }
 
   /// Swiped left: hidden for six hours.
   void skip(PoolCard card) {
-    _remove(card);
+    _gone.add(card.id);
+    notifyListeners();
     _pools.skip(card.id);
   }
 
   /// Swiped right: off the deck while the join sheet is open.
-  void take(PoolCard card) => _remove(card);
+  void take(PoolCard card) {
+    _gone.add(card.id);
+    notifyListeners();
+  }
 
   /// The join was cancelled: back on top.
   void putBack(PoolCard card) {
-    _deck = [card, ..._deck];
+    _gone.remove(card.id);
     notifyListeners();
   }
 
   Future<ApiResult<PoolDetail>> join(PoolCard card, int pledgeMwk) =>
       _pools.join(card.id, pledgeMwk);
-
-  void _remove(PoolCard card) {
-    _deck = [
-      for (final c in _deck)
-        if (c.id != card.id) c,
-    ];
-    notifyListeners();
-  }
 }

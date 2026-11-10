@@ -34,6 +34,9 @@ class PoolsApi {
     );
   }
 
+  Future<ApiResult<PoolDetail>> create(Map<String, dynamic> body) async =>
+      (await _client.post(Endpoints.pools, body)).parse(_detail);
+
   Future<ApiResult<PoolDetail>> detail(String id) async =>
       (await _client.get(Endpoints.pool(id))).parse(_detail);
 

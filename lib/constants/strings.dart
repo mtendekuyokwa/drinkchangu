@@ -232,4 +232,62 @@ class Strings {
   static const String notHosting =
       "You're not hosting anything. Tap Mood to start a pool.";
   static const String noPast = 'Pools you finish show up here.';
+
+  // Mood
+  static const String clearMood = 'Show everything';
+  static const String whatsThe = "What's the";
+  static const String mood = 'mood';
+  static const String tonightQ = 'tonight?';
+  static String picked(int n) => '$n picked';
+  static String poolsCount(int n) =>
+      n == 0 ? 'None yet' : (n == 1 ? '1 pool' : '$n pools');
+  static const String when = 'When';
+  static const String myShare = 'My share';
+  static String showPools(int n) => n == 0
+      ? 'Nothing matches yet'
+      : (n == 1 ? 'Show me 1 pool' : 'Show me $n pools');
+  static const String showPoolsHint = 'Swipe right on the ones you like';
+  static const String orStartMyOwn = 'or ';
+  static const String startMyOwnPool = 'start my own pool';
+
+  // Start a pool
+  static String inTheMoodFor(String drink) =>
+      'In the mood for ${drink.toLowerCase()}';
+  static const String startA = 'Start a';
+  static const String pool = 'pool';
+  static const String priceConfirmed = 'Price confirmed';
+  static const String priceUnconfirmed = 'Price not confirmed yet';
+  static const String buyAt = 'Buy at';
+  static const String drinkAt = 'Drink at';
+  static const String samePlace = 'Same place';
+  static const String aVenue = 'A venue';
+  static const String privatePlaceOption = 'Private';
+  static const String pickVenue = 'Pick a venue';
+  static const String addressHint = 'Address, e.g. House 12, Area 47 Sector 3';
+  static const String privateNeedsVerified =
+      'Private places are for verified people only.';
+  static const String inOneHour = 'In 1 hr';
+  static String tonightAt(String time) => 'Tonight $time';
+  static const String pickTime = 'Pick time';
+  static const String maxPeople = 'Max people';
+  static const String fewer = 'Fewer';
+  static const String more = 'More';
+  static const String youChipIn = 'You chip in';
+  static const String youChipInMwk = 'You chip in (MWK)';
+  static const String verifiedPeopleOnly = 'Verified people only';
+  static const String lockedForUnverified = 'Unverified people see it locked';
+  static const String postPool = 'Post pool';
+  static const String pickDrink = 'Pick a drink';
+  static const String noVenuesNearby = 'No prices listed near you yet.';
+  static const String meetupTooSoon =
+      'Pick a time at least 15 minutes from now.';
+  static const String meetupTooFar = 'Pools can be planned up to 3 days ahead.';
+  static const String needAddress =
+      'Add the address (people see it once they join).';
+  static const String needVenue = 'Pick where you will drink.';
+  static const String pledgeTooHigh =
+      'Chip in something, but not more than the drink costs.';
+  static const String poolPosted =
+      'Pool posted. People nearby can swipe on it now.';
+  static const String everything = 'Everything';
 }

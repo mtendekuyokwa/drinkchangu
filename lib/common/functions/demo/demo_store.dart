@@ -220,6 +220,7 @@ class DemoStore {
         price: venue('v-shoprite').price('vp-nederburg'),
         buyAt: venue('v-shoprite'),
         meetAtPrivateAddress: 'House 47/3/112, near the Area 47 market',
+        verifiedOnly: true,
         meetupAt: tonightAt(19, 30),
         maxPeople: 3,
         members: [member('p-alinafe', 5500, role: 'HOST')],

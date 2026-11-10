@@ -225,6 +225,13 @@ List<DemoRoute> demoRoutes(DemoStore s) {
         );
       }
       final meetAt = r.body['meetAt'] as Map?;
+      if (meetAt?['kind'] == 'private' && r.body['verifiedOnly'] != true) {
+        throw const DemoFailure(
+          400,
+          'PRIVATE_NEEDS_VERIFIED',
+          'Private places are for verified-only pools.',
+        );
+      }
       final pool = DemoPool(
         id: s.newId('pool'),
         price: price,
