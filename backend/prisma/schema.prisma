@@ -1,0 +1,541 @@
+// Drinkchangu data model. SQLite locally, Turso (libSQL) in production.
+// Money is whole Malawian kwacha (MWK) stored as Int. Times are UTC.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum DrinkCategory {
+  GIN
+  WHISKY
+  BEER
+  WINE
+  VODKA
+  BRANDY
+  OTHER
+}
+
+enum Budget {
+  LOW // up to 10k
+  MID // 10k-25k
+  HIGH // 25k+
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum VenueType {
+  BAR
+  SHOP
+  LODGE
+}
+
+enum PoolStatus {
+  PROPOSED // a party round a member suggested; waiting for the host
+  OPEN // taking people and pledges
+  FUNDED // pledges cover the price; still visible to members only
+  LIVE // meetup has started, it's a party now
+  ENDED // party is over
+  STOPPED // host stopped it
+}
+
+enum MemberRole {
+  HOST
+  COHOST
+  MEMBER
+}
+
+enum MemberStatus {
+  ACTIVE
+  LEFT
+  REMOVED
+}
+
+enum TillOption {
+  SPLIT // split the missing share among the people who came
+  WAIT // wait 10 more minutes
+  SWAP // swap to another drink at the same till
+  STOP // stop the pool
+}
+
+enum JoinRoute {
+  HOST // created the pool
+  INVITE // invited by the host
+  LINK // opened a share link
+  DECK // swiped right in the deck
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum VerificationRequestStatus {
+  AWAITING_UPLOAD // links handed out, photos not confirmed yet
+  PENDING // waiting for an admin
+  APPROVED
+  REJECTED
+}
+
+enum RejectReason {
+  ID_UNREADABLE
+  FACE_MISMATCH
+  DOB_MISMATCH
+  UNDER_AGE
+  NOT_LIVE // selfie looks like a photo of a photo / screen
+  OTHER
+}
+
+enum NotificationType {
+  POOL_JOINED
+  POOL_FUNDED
+  POOL_STOPPED
+  POOL_REMOVED
+  POOL_INVITE
+  CHAT_MESSAGE
+  MEETUP_REMINDER
+  LEAVE_CUTOFF
+  CHECKIN_PROMPT
+  VERIFICATION_RESULT
+  DRINK_ALERT
+  ROUND_SUGGESTED
+  ROUND_POSTED
+  TILL_WAITING
+}
+
+enum DevicePlatform {
+  ANDROID
+  IOS
+  WEB
+}
+
+enum ReportReason {
+  HARASSMENT
+  UNSAFE
+  NO_SHOW
+  FAKE_PROFILE
+  UNDERAGE
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  ACTIONED
+}
+
+enum StopReason {
+  PLANS_CHANGED
+  NOT_ENOUGH_PEOPLE
+  VENUE_CLOSED
+  SOMETHING_CAME_UP
+}
+
+model User {
+  id                 String             @id @default(uuid())
+  firebaseUid        String             @unique
+  name               String
+  photoUrl           String?
+  bio                String?
+  dateOfBirth        DateTime?
+  budget             Budget?
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  lat                Float?
+  lng                Float?
+  radiusKm           Float              @default(5)
+  alertsEnabled      Boolean            @default(true)
+  onboardedAt        DateTime?
+  bannedAt           DateTime?
+  banReason          String?
+  deletedAt          DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  favouriteCategories  UserFavouriteCategory[]
+  favouriteBrands      UserFavouriteBrand[]
+  venuesAdded          Venue[]
+  pricesAdded          VenuePrice[]
+  priceConfirmations   PriceConfirmation[]
+  hostedPools          Pool[]
+  memberships          PoolMember[]
+  skips                PoolSkip[]
+  hostedParties        Party[]
+  partyMemberships     PartyMember[]
+  proposedRounds       Pool[]                  @relation("proposedBy")
+  checkInsGiven        CheckIn[]               @relation("rater")
+  checkInsReceived     CheckIn[]               @relation("subject")
+  invitesReceived      PoolInvite[]            @relation("invitee")
+  invitesSent          PoolInvite[]            @relation("inviter")
+  crewsOwned           Crew[]
+  crewMemberships      CrewMember[]
+  verificationRequests VerificationRequest[]   @relation("verifiee")
+  verificationReviews  VerificationRequest[]   @relation("reviewer")
+  devices              DeviceToken[]
+  notifications        Notification[]
+  reportsMade          Report[]                @relation("reporter")
+  reportsAbout         Report[]                @relation("reported")
+  reportsResolved      Report[]                @relation("resolver")
+  blocking             Block[]                 @relation("blocker")
+  blockedBy            Block[]                 @relation("blocked")
+}
+
+model UserFavouriteCategory {
+  userId   String
+  category DrinkCategory
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, category])
+  @@index([category])
+}
+
+model UserFavouriteBrand {
+  userId String
+  brand  String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, brand])
+}
+
+model Venue {
+  id          String    @id @default(uuid())
+  name        String
+  type        VenueType
+  area        String?
+  lat         Float
+  lng         Float
+  verified    Boolean   @default(false)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  prices    VenuePrice[]
+  buyPools  Pool[]       @relation("buyAt")
+  meetPools Pool[]       @relation("meetAt")
+
+  @@index([lat, lng])
+}
+
+model VenuePrice {
+  id          String        @id @default(uuid())
+  venueId     String
+  drinkName   String
+  category    DrinkCategory
+  sizeMl      Int
+  priceMwk    Int
+  verified    Boolean       @default(false)
+  createdById String?
+  confirmedAt DateTime      @default(now())
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  venue         Venue               @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  createdBy     User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  confirmations PriceConfirmation[]
+  pools         Pool[]
+
+  @@unique([venueId, drinkName, sizeMl])
+}
+
+model PriceConfirmation {
+  priceId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  price VenuePrice @relation(fields: [priceId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([priceId, userId])
+}
+
+model Pool {
+  id                  String        @id @default(uuid())
+  hostId              String
+  status              PoolStatus    @default(OPEN)
+  venuePriceId        String?
+  drinkName           String
+  category            DrinkCategory
+  sizeMl              Int
+  priceMwk            Int
+  buyAtVenueId        String
+  meetAtVenueId       String?
+  meetAtPrivate       Boolean       @default(false)
+  privateAddress      String?
+  meetupAt            DateTime
+  maxPeople           Int
+  verifiedOnly        Boolean       @default(false)
+  // Copied from the buy-at venue so the feed can filter by distance with one index.
+  lat                 Float
+  lng                 Float
+  stopReason          StopReason?
+  stoppedAt           DateTime?
+  // Party rounds
+  partyId             String?
+  roundNumber         Int?
+  proposedById        String?
+  // Sharing: the code in drinkchangu.app/p/<code>
+  shareCode           String?       @unique
+  // How many people can join from the deck. null = every spot; 0 = friends only.
+  publicSpots         Int?
+  // Notification bookkeeping, so the scheduled job never sends twice
+  reminderSentAt      DateTime?
+  cutoffSentAt        DateTime?
+  checkinPromptSentAt DateTime?
+  /// 0 = no drink alerts yet, 1 = verified fans alerted, 2 = everyone alerted
+  alertStage          Int           @default(0)
+  // At the till
+  tillPriceMwk        Int?
+  tillWaitUntil       DateTime?
+  paidAt              DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  host       User         @relation(fields: [hostId], references: [id])
+  party      Party?       @relation("rounds", fields: [partyId], references: [id], onDelete: Cascade)
+  proposedBy User?        @relation("proposedBy", fields: [proposedById], references: [id], onDelete: SetNull)
+  originOf   Party?       @relation("origin")
+  checkIns   CheckIn[]
+  invites    PoolInvite[]
+  venuePrice VenuePrice?  @relation(fields: [venuePriceId], references: [id], onDelete: SetNull)
+  buyAt      Venue        @relation("buyAt", fields: [buyAtVenueId], references: [id])
+  meetAt     Venue?       @relation("meetAt", fields: [meetAtVenueId], references: [id])
+  members    PoolMember[]
+  skips      PoolSkip[]
+
+  @@index([status, meetupAt])
+  @@index([lat, lng])
+  @@index([partyId])
+}
+
+model PoolMember {
+  poolId    String
+  userId    String
+  role      MemberRole   @default(MEMBER)
+  status    MemberStatus @default(ACTIVE)
+  pledgeMwk Int
+  // Left inside the 2-hour cutoff: counts against reliability.
+  leftLate  Boolean      @default(false)
+  joinedVia JoinRoute    @default(DECK)
+  joinedAt  DateTime     @default(now())
+  leftAt    DateTime?
+  arrivedAt DateTime?
+  // Marked absent at the till; their share was split among the others.
+  noShow    Boolean      @default(false)
+  paidAt    DateTime?
+  paidMwk   Int?
+  updatedAt DateTime     @updatedAt
+
+  pool Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([poolId, userId])
+  @@index([userId, status])
+}
+
+// "Skip for now" from the deck. Skipped pools come back after a cooldown.
+model PoolSkip {
+  poolId    String
+  userId    String
+  skippedAt DateTime @default(now())
+
+  pool Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([poolId, userId])
+}
+
+model Block {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+}
+
+// A pool becomes a party when its meetup starts. Later rounds are pools with partyId set.
+model Party {
+  id           String    @id @default(uuid())
+  originPoolId String    @unique
+  hostId       String
+  venueId      String?
+  openToJoin   Boolean   @default(false)
+  startedAt    DateTime  @default(now())
+  endedAt      DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  originPool Pool          @relation("origin", fields: [originPoolId], references: [id], onDelete: Cascade)
+  host       User          @relation(fields: [hostId], references: [id])
+  rounds     Pool[]        @relation("rounds")
+  members    PartyMember[]
+
+  @@index([endedAt])
+}
+
+model PartyMember {
+  partyId  String
+  userId   String
+  role     MemberRole   @default(MEMBER)
+  status   MemberStatus @default(ACTIVE)
+  joinedAt DateTime     @default(now())
+  leftAt   DateTime?
+
+  party Party @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([partyId, userId])
+  @@index([userId, status])
+}
+
+// After a meetup, each person who came says who else came, and rates them.
+// Ratings are anonymous: the API only ever returns averages (and only from 3 ratings up).
+model CheckIn {
+  poolId    String
+  raterId   String
+  subjectId String
+  came      Boolean
+  stars     Int? // 1-5, only when came = true
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pool    Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  rater   User @relation("rater", fields: [raterId], references: [id], onDelete: Cascade)
+  subject User @relation("subject", fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([poolId, raterId, subjectId])
+  @@index([subjectId])
+}
+
+model PoolInvite {
+  poolId      String
+  userId      String
+  invitedById String
+  status      InviteStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  pool      Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user      User @relation("invitee", fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy User @relation("inviter", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@id([poolId, userId])
+  @@index([userId, status])
+}
+
+// A saved group of friends: "Friday Gin Crew".
+model Crew {
+  id        String   @id @default(uuid())
+  name      String
+  ownerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner   User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  members CrewMember[]
+}
+
+model CrewMember {
+  crewId   String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  crew Crew @relation(fields: [crewId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([crewId, userId])
+  @@index([userId])
+}
+
+// One attempt at getting verified. Photos live in a private Storage bucket only
+// until an admin decides; then they're deleted and only the outcome is kept.
+model VerificationRequest {
+  id             String                    @id @default(uuid())
+  userId         String
+  status         VerificationRequestStatus @default(AWAITING_UPLOAD)
+  idPath         String
+  selfiePath     String
+  selfieTakenAt  DateTime?
+  submittedAt    DateTime?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  rejectReason   RejectReason?
+  reviewNote     String?
+  filesDeletedAt DateTime?
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+
+  user       User  @relation("verifiee", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("reviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, submittedAt])
+  @@index([userId])
+}
+
+model DeviceToken {
+  token      String         @id
+  userId     String
+  platform   DevicePlatform
+  createdAt  DateTime       @default(now())
+  lastSeenAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Everything we push is also kept here for the in-app notifications list.
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  poolId    String?
+  partyId   String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, type, createdAt])
+}
+
+model Report {
+  id           String       @id @default(uuid())
+  reporterId   String
+  subjectId    String
+  poolId       String?
+  reason       ReportReason
+  note         String?
+  status       ReportStatus @default(OPEN)
+  resolvedById String?
+  resolvedAt   DateTime?
+  resolution   String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  reporter   User  @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  subject    User  @relation("reported", fields: [subjectId], references: [id], onDelete: Cascade)
+  resolvedBy User? @relation("resolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([subjectId])
+  @@index([reporterId, createdAt])
+}

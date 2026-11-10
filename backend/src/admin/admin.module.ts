@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { ChatModule } from '../chat/chat.module.js';
+import { ReputationModule } from '../reputation/reputation.module.js';
+import { AdminController } from './admin.controller.js';
+import { AdminService } from './admin.service.js';
+
+@Module({
+  imports: [ChatModule, ReputationModule],
+  controllers: [AdminController],
+  providers: [AdminService],
+})
+export class AdminModule {}

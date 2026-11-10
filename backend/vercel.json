@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "prisma generate",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api"
+    }
+  ],
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "src/generated/**"
+    }
+  },
+  "crons": [
+    {
+      "path": "/v1/cron/tick",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}
