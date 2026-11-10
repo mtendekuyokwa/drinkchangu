@@ -32,7 +32,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final joined = server.store.pools
-        .where((p) => p.memberFor('me') != null)
+        .where((p) => p.memberFor('me') != null && p.status != 'ENDED')
         .toList();
     expect(joined, hasLength(1));
     // A join that doesn't fill the glass opens the pool.
@@ -60,6 +60,11 @@ void main() {
     await tester.tapAt(const Offset(10, 10)); // dismiss the sheet
     await tester.pumpAndSettle();
     expect(find.textContaining(' · details'), findsOneWidget);
-    expect(server.store.pools.where((p) => p.memberFor('me') != null), isEmpty);
+    expect(
+      server.store.pools.where(
+        (p) => p.memberFor('me') != null && p.status != 'ENDED',
+      ),
+      isEmpty,
+    );
   });
 }

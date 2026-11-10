@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../common/widgets/load_error.dart';
+import '../../feature_checkin/screens/checkin_screen.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
@@ -50,7 +51,11 @@ class NotificationsScreen extends StatelessWidget {
 
     void open(AppNotification n) {
       provider.markRead(n);
-      if (n.poolId != null) onOpenPool(n.poolId!);
+      if (n.type == 'CHECKIN_PROMPT' && n.poolId != null) {
+        CheckinScreen.open(context, poolId: n.poolId!);
+      } else if (n.poolId != null) {
+        onOpenPool(n.poolId!);
+      }
     }
 
     return SafeArea(

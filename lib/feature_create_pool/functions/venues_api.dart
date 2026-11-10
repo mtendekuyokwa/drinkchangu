@@ -8,6 +8,10 @@ class VenuesApi {
 
   final ApiClient _client;
 
+  Future<ApiResult<Venue>> venue(String id) async =>
+      (await _client.get(Endpoints.venue(id)))
+          .parse((d) => Venue.fromJson(d! as Map));
+
   /// Venues with prices, closest first.
   Future<ApiResult<List<Venue>>> nearby({
     required double lat,

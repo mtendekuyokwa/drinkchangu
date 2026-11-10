@@ -13,10 +13,17 @@ void main() {
 
   testWidgets('alerts', (tester) async {
     usePhone(tester);
-    await tester.pumpWidget(DrinkchanguApp(services: demoServices(server: onboardedServer(), signedIn: true)));
+    await tester.pumpWidget(
+      DrinkchanguApp(
+        services: demoServices(server: onboardedServer(), signedIn: true),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(Strings.navAlerts));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/50_alerts.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/50_alerts.png'),
+    );
   });
 }

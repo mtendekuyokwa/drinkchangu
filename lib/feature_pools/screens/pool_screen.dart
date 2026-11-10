@@ -16,6 +16,7 @@ import '../providers/pool_provider.dart';
 import '../widgets/crew_grid.dart';
 import '../widgets/pool_actions_bar.dart';
 import '../widgets/pool_hero.dart';
+import '../widgets/pool_life_actions.dart';
 import '../widgets/route_card.dart';
 import '../widgets/stop_pool_sheet.dart';
 import 'funded_screen.dart';
@@ -254,6 +255,11 @@ class _PoolView extends StatelessWidget {
                       ),
                     ),
                     RouteCard(pool: pool),
+                    PoolLifeActions(
+                      pool: pool,
+                      onVerify: onVerify,
+                      onChanged: provider.load,
+                    ),
                     CrewGrid(pool: pool),
                     if (pool.hosting && !card.isClosed)
                       Center(

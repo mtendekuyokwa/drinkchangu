@@ -395,4 +395,95 @@ class Strings {
       : d.inHours < 24
       ? '${d.inHours}h'
       : '${d.inDays}d';
+
+  // At the till
+  static const String atThe = 'At the';
+  static const String till = 'till';
+  static const String atTheTill = 'At the till';
+  static String hereOf(int here, int total) => '$here of $total here';
+  static const String imHere = "I'm here";
+  static const String youreHere = "You're here";
+  static const String priceCheck = 'Price check';
+  static String tillSays(String till, String listed) =>
+      'Till says $till, not $listed';
+  static String tillDiff(String diff, String each, int people) =>
+      "That's $diff more, or +$each each for $people people.";
+  static const String tillPriceQ = 'What does the till say?';
+  static const String tillPriceHint = 'The price on the till, in MWK';
+  static const String setTillPrice = 'Enter till price';
+  static const String totalAtTill = 'Total at the till';
+  static const String somebodyMissing = 'Someone not coming? Sort it out →';
+  static String isntHere(String name) => "$name isn't here yet";
+  static String peopleArentHere(int n) => "$n people aren't here yet";
+  static String short(String amount) => "We're $amount short";
+  static const String hostDecides =
+      'The host decides. Everyone sees the choice straight away.';
+  static const String optSplit = 'Split it';
+  static const String optSplitSub = 'The people here cover the missing share';
+  static const String optWait = 'Wait 10 minutes';
+  static const String optWaitSub = 'Give them a little longer';
+  static const String optStop = 'Stop the pool';
+  static const String optStopSub = 'Nobody pays, nothing happens';
+  static const String goWithThis = 'Go with this';
+  static const String wevePaid = "We've paid";
+  static const String wevePaidSub = 'Logs what each person paid';
+  static const String waitingForEveryone =
+      "Waiting for everyone to tap I'm here";
+  static const String paidDone = 'Paid. Enjoy it.';
+  static String waitingUntil(String time) => 'Waiting until $time';
+  static const String noShow = 'No-show';
+  static const String here = 'Here';
+  static const String onTheWay = 'On the way';
+
+  // Party
+  static const String startTheParty = 'Start the party';
+  static const String goToParty = 'Go to the party';
+  static const String partyAt = 'Party at';
+  static String liveYourRole(String role) => 'Live · $role';
+  static const String youreTheHost = "you're the host";
+  static const String youreCohost = "you're co-host";
+  static const String youreHere2 = "you're here";
+  static const String hoursIn = 'hours in';
+  static const String hereNow = 'here now';
+  static const String roundLabel = 'round';
+  static const String openToJoin = 'Open to join';
+  static const String openToJoinSub = 'Shows up in decks as a live party';
+  static const String coHostCanPost = 'Co-host, can post rounds';
+  static const String rounds = 'rounds';
+  static String soFar(int n) => '$n so far';
+  static String roundAt(int n, String time) => 'Round $n · $time';
+  static String roundSuggestedBy(int n) => 'Round $n · suggested';
+  static const String finished = 'Finished';
+  static const String nextRound = 'NEXT ROUND';
+  static const String confirmRound = 'Confirm round';
+  static const String suggestRound = 'Suggest a round';
+  static const String postRound = 'Post a round';
+  static const String endNow = 'End now';
+  static const String endPartyQ = 'End the party?';
+  static const String endPartyBody =
+      'Every round ends and the chat closes. Everyone gets asked how it went.';
+  static const String leaveParty = 'Leave the party';
+  static const String roundPosted = 'Round posted.';
+  static const String roundSuggested = 'Suggested. The host decides.';
+  static const String partyOver = 'This party is over.';
+
+  // Check-in
+  static const String howWas = 'How was';
+  static const String theCrewQ = 'crew?';
+  static const String checkinBody =
+      'Mark who came and rate them. Ratings are anonymous and show as an average on each profile.';
+  static const String came = 'Came';
+  static const String rateStars = 'stars';
+  static const String sendRatings = 'Send ratings';
+  static const String ratingsSent = 'Thanks. Ratings saved.';
+  static const String howWasTheCrew = 'How was the crew?';
+  static const List<String> starWords = [
+    'Not great',
+    'Okay',
+    'Good',
+    'Great',
+    'Legends',
+  ];
+
+  static const String theLower = 'the';
 }

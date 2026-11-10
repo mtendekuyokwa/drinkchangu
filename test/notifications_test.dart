@@ -6,16 +6,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'screens/screenshot_support.dart';
 
 void main() {
-  testWidgets('alerts show unread, open the pool and mark read', (tester) async {
+  testWidgets('alerts show unread, open the pool and mark read', (
+    tester,
+  ) async {
     usePhone(tester);
     final server = onboardedServer();
-    await tester.pumpWidget(DrinkchanguApp(services: demoServices(server: server, signedIn: true)));
+    await tester.pumpWidget(
+      DrinkchanguApp(services: demoServices(server: server, signedIn: true)),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('${Strings.navAlerts}, 2 new'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('${Strings.navAlerts}, 2 new'),
+      findsOneWidget,
+    );
     await tester.tap(find.byTooltip(Strings.navAlerts));
     await tester.pumpAndSettle();
-    expect(find.text('Someone wants gin, 200 m away'), findsOneWidget); // the hero alert
+    expect(
+      find.text('Someone wants gin, 200 m away'),
+      findsOneWidget,
+    ); // the hero alert
 
     await tester.tap(find.text('Someone wants gin, 200 m away'));
     await tester.pumpAndSettle();

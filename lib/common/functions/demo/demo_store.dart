@@ -209,7 +209,11 @@ class DemoStore {
         meetupAt: t.subtract(const Duration(minutes: 50)),
         maxPeople: 8,
         status: 'OPEN',
-        party: DemoParty('party-kumbali', round: 2),
+        party: DemoParty(
+          'party-kumbali',
+          round: 2,
+          startedAt: t.subtract(const Duration(hours: 2)),
+        ),
         members: [
           member('p-yamikani', 6000, role: 'HOST'),
           member('p-alinafe', 5000),
@@ -227,6 +231,51 @@ class DemoStore {
         members: [member('p-alinafe', 5500, role: 'HOST')],
       ),
     ];
+    // The live party at Kumbali: round 1 was Jameson, round 2 is the Castle pool.
+    final partyPool = pools.firstWhere((p) => p.id == 'pool-party');
+    final party = partyPool.party!;
+    party.roles.addAll({
+      'p-yamikani': 'HOST',
+      'p-alinafe': 'COHOST',
+      'p-kondwani': 'MEMBER',
+    });
+    final roundOne = DemoPool(
+      id: 'pool-party-r1',
+      price: venue('v-kumbali').price('vp-jameson'),
+      buyAt: venue('v-kumbali'),
+      meetupAt: t.subtract(const Duration(hours: 2)),
+      maxPeople: 6,
+      status: 'LIVE',
+      party: party,
+      roundNumber: 1,
+      members: [
+        member('p-yamikani', 15000, role: 'HOST'),
+        member('p-alinafe', 14000),
+        member('p-kondwani', 13000),
+      ],
+    )..paidAt = t.subtract(const Duration(hours: 2));
+    partyPool.roundNumber = 2;
+    party.rounds.addAll([roundOne, partyPool]);
+
+    // Last night's gin, ready for "How was the crew?".
+    final lastNight = DateTime(t.year, t.month, t.day - 1, 20);
+    final past = DemoPool(
+      id: 'pool-past',
+      price: venue('v-chipiku').price('vp-malawigin'),
+      buyAt: venue('v-chipiku'),
+      meetupAt: lastNight,
+      maxPeople: 4,
+      status: 'ENDED',
+      members: [
+        member('p-tiwonge', 3000, role: 'HOST'),
+        member('p-chisomo', 3000),
+        member('p-thoko', 3500),
+        DemoMember(DemoPerson('me', 'Chikondi Kachale'), 3000),
+      ],
+    )..paidAt = lastNight;
+    past.arrived.addAll(['p-tiwonge', 'p-chisomo', 'me']);
+    pools.addAll([roundOne, past]);
+
     DemoNote note(
       String id,
       String type,
@@ -508,12 +557,25 @@ class DemoPrice {
 }
 
 class DemoParty {
-  DemoParty(this.id, {this.round = 1});
+  DemoParty(this.id, {this.round = 1, DateTime? startedAt})
+    : startedAt = startedAt ?? DateTime.now();
 
   final String id;
+
+  /// The round a pool is in this party (set on each round's pool).
   final int round;
+  final DateTime startedAt;
   bool openToJoin = true;
   bool ended = false;
+
+  /// Everyone at the party, with HOST / COHOST / MEMBER.
+  final Map<String, String> roles = {};
+
+  /// The party's rounds, oldest first.
+  final List<DemoPool> rounds = [];
+
+  /// Round pool id -> who suggested it.
+  final Map<String, String> proposedBy = {};
 }
 
 class DemoMember {
@@ -538,6 +600,7 @@ class DemoPool {
     this.verifiedOnly = false,
     this.status = 'OPEN',
     this.party,
+    this.roundNumber,
   }) : priceMwk = price.priceMwk;
 
   final String id;
@@ -549,10 +612,21 @@ class DemoPool {
   final int maxPeople;
   final List<DemoMember> members;
   final bool verifiedOnly;
-  final DemoParty? party;
+  DemoParty? party;
   int priceMwk;
   String status;
   String? stopReason;
+  int? roundNumber;
+
+  // At the till.
+  final Set<String> arrived = {};
+  final Set<String> noShow = {};
+  int? tillPriceMwk;
+  DateTime? waitUntil;
+  DateTime? paidAt;
+
+  /// Who said what about whom: reporter -> subject -> (came, stars).
+  final Map<String, Map<String, ({bool came, int? stars})>> checkins = {};
 
   int get pledged => members.fold(0, (sum, m) => sum + m.pledgeMwk);
   int get percentFull =>
@@ -590,7 +664,7 @@ class DemoPool {
           ? null
           : {
               'id': party!.id,
-              'roundNumber': party!.round,
+              'roundNumber': roundNumber ?? party!.round,
               'live': !party!.ended,
             },
       'pledgedMwk': pledged,

@@ -10,6 +10,7 @@ import '../../feature_mood/screens/mood_screen.dart';
 import '../../feature_login/providers/session_provider.dart';
 import '../../feature_notifications/providers/notifications_provider.dart';
 import '../../feature_notifications/screens/notifications_screen.dart';
+import '../../feature_party/screens/party_screen.dart';
 import '../../feature_pools/models/pool_detail.dart';
 import '../../feature_pools/providers/my_pools_provider.dart';
 import '../../feature_pools/screens/funded_screen.dart';
@@ -134,7 +135,15 @@ class _ShellState extends State<_Shell> {
                   onVerify: _verify,
                   onStartPool: _startPool,
                 ),
-                MyPoolsScreen(onOpen: (card) => _openPool(card.id)),
+                MyPoolsScreen(
+                  onOpen: (card) => card.isLive
+                      ? PartyScreen.open(
+                          context,
+                          partyId: card.party!.id,
+                          onOpenRound: (r) => _openPool(r.id),
+                        )
+                      : _openPool(card.id),
+                ),
                 NotificationsScreen(onOpenPool: (id) => _openPool(id)),
                 ProfileScreen(onVerify: _verify),
               ],

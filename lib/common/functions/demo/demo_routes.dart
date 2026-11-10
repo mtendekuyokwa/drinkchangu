@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'demo_party_routes.dart';
 import 'demo_server.dart';
 import 'demo_store.dart';
 
@@ -43,6 +44,8 @@ List<DemoRoute> demoRoutes(DemoStore s) {
   bool isClosed(DemoPool p) => p.status == 'ENDED' || p.status == 'STOPPED';
 
   return [
+    ...demoPartyRoutes(s),
+
     // --- account
     DemoRoute('GET', '/v1/me', (_) => s.me.toJson(now())),
     DemoRoute('PUT', '/v1/me/onboarding', (r) {
@@ -164,7 +167,7 @@ List<DemoRoute> demoRoutes(DemoStore s) {
             if (skippedAt != null && skippedAt.isAfter(cutoff)) return false;
             final live =
                 p.party != null && !p.party!.ended && p.party!.openToJoin;
-            if (p.status != 'OPEN' && !live) return false;
+            if (p.status != 'OPEN') return false;
             if (!live && !p.meetupAt.isAfter(now())) return false;
             return wanted.isEmpty || wanted.contains(p.price.category);
           }).toList()..sort((a, b) {
@@ -328,6 +331,7 @@ List<DemoRoute> demoRoutes(DemoStore s) {
         );
       }
       pool.members.add(DemoMember(s.mePerson, pledge));
+      pool.party?.roles.putIfAbsent(s.me.id, () => 'MEMBER');
       pool.settleStatus();
       return pool.detail(s);
     }),
