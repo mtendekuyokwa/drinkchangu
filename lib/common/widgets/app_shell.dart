@@ -4,9 +4,11 @@ import 'package:provider/provider.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
+import '../../feature_discover/screens/discover_screen.dart';
 import '../../feature_login/providers/session_provider.dart';
 import 'floating_nav.dart';
 import 'headline.dart';
+import 'load_error.dart';
 
 /// The signed-in app: four tabs under a floating nav, with Mood in the
 /// middle to start a pool.
@@ -35,11 +37,17 @@ class _AppShellState extends State<AppShell> {
           Positioned.fill(
             child: IndexedStack(
               index: _current,
-              children: const [
-                _Placeholder(Strings.navDiscover),
-                _Placeholder(Strings.navPools),
-                _Placeholder(Strings.navAlerts),
-                _ProfilePlaceholder(),
+              children: [
+                DiscoverScreen(
+                  onJoined: (pool) =>
+                      showSnack(context, Strings.youreIn(pool.card.title)),
+                  onOpen: (card) => showSnack(context, Strings.notInDemo),
+                  onVerify: () => showSnack(context, Strings.verificationSoon),
+                  onStartPool: () => showSnack(context, Strings.notInDemo),
+                ),
+                const _Placeholder(Strings.navPools),
+                const _Placeholder(Strings.navAlerts),
+                const _ProfilePlaceholder(),
               ],
             ),
           ),

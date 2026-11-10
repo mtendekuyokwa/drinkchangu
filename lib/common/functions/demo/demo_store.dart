@@ -19,7 +19,10 @@ class DemoStore {
     DateTime tonightAt(int hour, [int minute = 0]) {
       var at = DateTime(t.year, t.month, t.day, hour, minute);
       if (!at.isAfter(t.add(const Duration(minutes: 30)))) {
-        at = t.add(const Duration(hours: 1, minutes: 30));
+        // Already past today: the half hour after an hour and a half from now.
+        final soon = t.add(const Duration(hours: 1, minutes: 30));
+        at = DateTime(soon.year, soon.month, soon.day, soon.hour, 30);
+        if (soon.minute >= 30) at = at.add(const Duration(minutes: 30));
       }
       return at;
     }

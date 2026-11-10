@@ -17,7 +17,10 @@ void main() {
     usePhone(tester);
     await tester.pumpWidget(DrinkchanguApp(services: demoServices()));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/01_welcome.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/01_welcome.png'),
+    );
 
     await tester.tap(find.text(Strings.continueWithGoogle));
     await tester.pumpAndSettle();
@@ -28,7 +31,10 @@ void main() {
     await tester.tap(find.text(Strings.termsConsent));
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/02_birthday.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/02_birthday.png'),
+    );
 
     await tester.tap(find.text(Strings.continueLabel));
     await tester.pumpAndSettle();
@@ -38,12 +44,18 @@ void main() {
     await tester.tap(find.text("Gordon's"));
     await tester.tap(find.text('Carlsberg'));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/03_drinks.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/03_drinks.png'),
+    );
 
     await tester.tap(find.text(Strings.continueLabel));
     await tester.pumpAndSettle();
     await tester.tap(find.text('10k – 25k'));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04_share.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/04_share.png'),
+    );
   });
 }

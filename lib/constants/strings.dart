@@ -82,4 +82,69 @@ class Strings {
   static const String navMood = 'Mood';
   static const String navAlerts = 'Alerts';
   static const String navProfile = 'Profile';
+
+  // Discover
+  static const String goodMorning = 'Good morning';
+  static const String goodAfternoon = 'Good afternoon';
+  static const String goodEvening = 'Good evening';
+  static String withinKm(int km) => 'Pools within $km km';
+  static const String findYour = 'Find your';
+  static const String round = 'round';
+  static const String swipe = 'Swipe';
+  static const String toJoin = 'to join';
+  static const String tonightTag = 'Tonight';
+  static const String liveParty = 'Live party';
+  static String liveRound(int round) => 'Live party · round $round';
+  static String percentFull(int pct) => '$pct% full';
+  static const String verifiedOnly = 'Verified only';
+  static const String stampIn = "I'M IN";
+  static const String stampNext = 'NEXT';
+  static const String mwkPledgedHint = 'MWK pledged · chip in any amount';
+  static String goingOf(int count, int max) => '$count of $max going';
+  static String crewStars(String average) => 'crew ★ $average';
+  static const String privatePlace = 'a private place';
+  static const String skipPool = 'Skip, swipe left';
+  static const String joinPool = 'Join, swipe right';
+  static String positionDetails(int position, int total) =>
+      '$position of $total · details';
+  static const String filters = 'Filters';
+  static const String refresh = 'Refresh';
+  static const String deckEmptyLight = 'Nothing pouring';
+  static const String deckEmptyBold = 'nearby yet';
+  static const String deckEmptyBody =
+      'Start a pool and people nearby will see it first.';
+  static const String startAPool = 'Start a pool';
+  static const String moodAll = 'Everything';
+
+  // Join
+  static const String chipIn = 'Chip in';
+  static const String howMuch = 'how much?';
+  static String stillNeeded(String amount) => '$amount MWK still needed';
+  static const String fillTheGlass = 'Fill the glass';
+  static const String evenShare = 'Even share';
+  static const String lowerPledge = 'Lower pledge';
+  static const String raisePledge = 'Raise pledge';
+  static const String imIn = "I'm in";
+  static String freeToBackOut(String time) =>
+      'You can back out for free until $time.';
+  static String youreIn(String drink) => "You're in. $drink is on.";
+  static String joiningPool(String drink, String when) =>
+      "You're joining $drink · $when";
+  static const String joinAs = 'Join as';
+  static const String verifiedQ = 'verified?';
+  static const String verifiedOnlyLight = 'Verified';
+  static const String verifiedOnlyBold = 'people only';
+  static String verifiedInPool(int verified, int count) =>
+      '$verified of $count people in this pool are verified. Hosts trust verified people more.';
+  static const String perkFirst = 'Show up first in decks and get alerts first';
+  static const String perkVerifiedPools = 'Join verified-only pools';
+  static const String perkQuick = 'Takes about 2 minutes: any ID and a selfie';
+  static const String verifyThenJoin = 'Verify, then join';
+  static const String spotHeld = 'Then come back to this pool';
+  static const String joinAnyway = 'Join anyway, unverified';
+  static const String lockedBody =
+      'The host only takes verified people for this one.';
+
+  static const String verificationSoon =
+      'Verification opens from your profile badge.';
 }
