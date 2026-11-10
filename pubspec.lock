@@ -195,11 +195,10 @@ packages:
   imosys_flutter_package:
     dependency: "direct main"
     description:
-      name: imosys_flutter_package
-      sha256: e002dc639cda83f93fa4abe775cad3cf46e2f00f285840fa911a254276da2566
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.20"
+      path: "packages/imosys_flutter_package"
+      relative: true
+    source: path
+    version: "0.0.20+drinkchangu.1"
   intl:
     dependency: transitive
     description:

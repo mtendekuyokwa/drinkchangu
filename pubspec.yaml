@@ -36,7 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   forui: ^0.27.7
   forui_lucide: ^0.27.0
-  imosys_flutter_package: ^0.0.20
+  imosys_flutter_package:
+    path: packages/imosys_flutter_package # vendored: passes `code` through (see its CHANGELOG)
 
 dev_dependencies:
   flutter_test:
