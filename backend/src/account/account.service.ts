@@ -6,6 +6,7 @@ import { FirebaseService } from '../firebase/firebase.service.js';
 import { ChatMembership } from '../chat/chat-membership.service.js';
 import { Notifier } from '../notifications/notifier.service.js';
 import { VerificationStorage } from '../storage/verification-storage.js';
+import { ProfilePhotos } from '../storage/profile-photos.js';
 import { deleteViolation } from './account.rules.js';
 
 /**
@@ -23,6 +24,7 @@ export class AccountService {
     private readonly chat: ChatMembership,
     private readonly notifier: Notifier,
     private readonly storage: VerificationStorage,
+    private readonly profilePhotos: ProfilePhotos,
   ) {}
 
   async delete(user: User, confirm: string, now = new Date()) {
@@ -136,6 +138,14 @@ export class AccountService {
           ),
         );
     }
+    await this.profilePhotos
+      .removeAll(user.id)
+      .catch((error: unknown) =>
+        this.logger.error(
+          `Profile photo cleanup failed for ${user.id}`,
+          error as Error,
+        ),
+      );
     await this.firebase
       .deleteAuthUser(user.firebaseUid)
       .catch((error: unknown) =>

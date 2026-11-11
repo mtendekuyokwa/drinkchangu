@@ -29,6 +29,15 @@ export const envSchema = z.object({
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
   /** Private bucket for verification photos, e.g. drinkchangu.appspot.com */
   FIREBASE_STORAGE_BUCKET: z.string().optional(),
+  /**
+   * Cloudinary account for photos, from its dashboard:
+   * cloudinary://<api_key>:<api_secret>@<cloud_name>. When set, verification
+   * and profile photos go to Cloudinary instead of Firebase Storage.
+   */
+  CLOUDINARY_URL: z
+    .string()
+    .regex(/^cloudinary:\/\/[^:]+:[^@]+@.+$/, 'cloudinary://key:secret@cloud')
+    .optional(),
   /** Base for share links, e.g. https://drinkchangu.app/p/4xk9m2p */
   PUBLIC_WEB_URL: z.url().default('https://drinkchangu.app'),
 });

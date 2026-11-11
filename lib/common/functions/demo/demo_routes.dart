@@ -87,6 +87,15 @@ List<DemoRoute> demoRoutes(DemoStore s) {
         ..onboarded = true;
       return s.me.toJson(now());
     }),
+    DemoRoute('POST', '/v1/me/photo', (_) {
+      return {
+        'url': 'https://api.cloudinary.com/v1_1/demo/image/upload',
+        'method': 'POST',
+        'headers': <String, String>{},
+        'fields': {'public_id': 'profilePhotos/demo/photo'},
+        'fileField': 'file',
+      };
+    }),
     DemoRoute('PATCH', '/v1/me', (r) {
       final b = r.body;
       if (b['name'] is String) s.me.name = b['name'] as String;
@@ -499,9 +508,11 @@ List<DemoRoute> demoRoutes(DemoStore s) {
         );
       }
       Map<String, Object> link(String what) => {
-        'url': 'https://storage.example/demo/$what.jpg',
-        'method': 'PUT',
-        'headers': {'Content-Type': 'image/jpeg'},
+        'url': 'https://api.cloudinary.com/v1_1/demo/image/upload',
+        'method': 'POST',
+        'headers': <String, String>{},
+        'fields': {'public_id': 'verifications/demo/ver-1/$what'},
+        'fileField': 'file',
       };
       return {
         'id': 'ver-1',

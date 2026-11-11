@@ -95,11 +95,8 @@ export class VerificationService {
       },
     });
     const expiresAt = new Date(now.getTime() + UPLOAD_LINK_TTL_MS);
-    const upload = async (path: string) => ({
-      url: await this.storage.uploadUrl(path, JPEG, expiresAt),
-      method: 'PUT' as const,
-      headers: { 'Content-Type': JPEG },
-    });
+    const upload = (path: string) =>
+      this.storage.uploadTarget(path, JPEG, expiresAt);
     return {
       id: request.id,
       expiresAt,

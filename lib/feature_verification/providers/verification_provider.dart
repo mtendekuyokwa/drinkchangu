@@ -62,10 +62,10 @@ class VerificationProvider extends ChangeNotifier {
       if (!links.ok) return ApiResult.failed(links.message!, links.code);
       final l = links.value!;
       final uploaded = await Future.wait([
-        upload(l.id.url, l.id.headers, id),
-        upload(l.selfie.url, l.selfie.headers, selfie),
+        upload(l.id, id),
+        upload(l.selfie, selfie),
       ]);
-      if (uploaded.contains(false)) {
+      if (uploaded.contains(null)) {
         return const ApiResult.failed(Strings.uploadFailed);
       }
       final result = await _api.submit(l.requestId, takenAt);

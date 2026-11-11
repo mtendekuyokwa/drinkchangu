@@ -62,7 +62,7 @@ src/
   crews/          crews and "Drink again"
   chat/           Firestore chat membership sync
   verification/   ID + live selfie, admin review
-  storage/        signed links for verification photos
+  storage/        signed Cloudinary uploads for verification and profile photos
   notifications/  devices, inbox, pushes, scheduled reminders and drink alerts
   safety/         blocking and reporting
   admin/          admin guard and the dashboard API
@@ -93,6 +93,7 @@ All routes are under `/v1` except `/health`. Every route except `/health` needs 
 | GET | `/v1/me` | Call after Google sign-in. Creates the account the first time. |
 | PUT | `/v1/me/onboarding` | Birthday (18+), drinks, budget, location. Unlocks everything else. |
 | PATCH | `/v1/me` | Name, bio, photo, budget, radius, alerts, favourites |
+| POST | `/v1/me/photo` | A signed Cloudinary upload for a new profile photo (same shape as the verification uploads). Upload, then save Cloudinary's `secure_url` with `PATCH /v1/me { photoUrl }`. |
 | PUT | `/v1/me/location` | Latest GPS position |
 | GET | `/v1/users/:id` | Public profile (age, never the birthday) |
 | GET | `/v1/venues/nearby?lat&lng&radiusKm&type&category` | Venues with prices, closest first |
@@ -140,7 +141,7 @@ All routes are under `/v1` except `/health`. Every route except `/health` needs 
 | GET | `/v1/pools/:id/drink-again` | `{ eligible, people }`: eligible when everyone who came rated each other 4+ |
 | POST | `/v1/pools/:id/save-crew` | `{ name }`: saves the people who came as a crew |
 | GET | `/v1/me/verification` | Badge status and the latest try (with the reject reason) |
-| POST | `/v1/me/verification` | Start: two signed PUT links (ID and selfie, `image/jpeg`, 15 minutes). 3 tries a week. |
+| POST | `/v1/me/verification` | Start: two signed uploads (ID and selfie). Each is `{ url, method, headers, fields, fileField? }`: Cloudinary is a multipart `POST` of `fields` plus the photo in `fileField`; Firebase Storage is a `PUT` with `headers`. 3 tries a week. |
 | POST | `/v1/me/verification/:id/submit` | `{ selfieTakenAt }`. Both photos must be uploaded; the selfie must be under 10 minutes old. |
 | PUT | `/v1/me/devices` | `{ token, platform }`: the phone's FCM token, after sign-in and on refresh |
 | DELETE | `/v1/me/devices/:token` | On sign-out |
@@ -167,7 +168,7 @@ Every `/v1/admin/*` route needs a Firebase uid listed in `ADMIN_FIREBASE_UIDS` (
 |---|---|---|
 | GET | `/v1/admin/stats` | Users, queues (verifications, reports, unverified venues), pools and live parties |
 | GET | `/v1/admin/verifications` | Waiting list, oldest first |
-| GET | `/v1/admin/verifications/:id` | Name, birthday, age, and the two photos as 5-minute links |
+| GET | `/v1/admin/verifications/:id` | Name, birthday, age, and the two photos as signed links (5 minutes on Firebase Storage; Cloudinary links stop working once the photos are deleted after review) |
 | POST | `/v1/admin/verifications/:id/approve` | Verifies the person; photos are deleted |
 | POST | `/v1/admin/verifications/:id/reject` | `{ reason, note? }`. `UNDER_AGE` also suspends the account. Photos are deleted. |
 | GET | `/v1/admin/reports?status=OPEN` | With reporter, subject (and how often they've been reported) and the pool |
@@ -192,24 +193,18 @@ Events send the rest: joined, glass full, stopped (with reason), removed, invite
 - **Rate limits:** `RATE_LIMIT_PER_MINUTE` (default 120) per signed-in person, stricter on verification starts, reports, new venues, chat pings and the public share preview. They live in memory, so on Vercel each warm instance counts separately; the hard limits are in the rules (3 verification tries a week, 10 reports a day, 3 drink alerts a day).
 - Security headers via `helmet`. Suspended accounts get `403 BANNED` on every route.
 
+## Photos (Cloudinary)
+
+Set `CLOUDINARY_URL` (dashboard → API Keys). Phones upload straight to Cloudinary with parameters this API signs, so bytes never pass through the API and nobody can choose their own file name:
+
+- **Verification photos** are `authenticated` assets at `verifications/<user>/<request>/{id,selfie}`. They can only be viewed through signed URLs the admin endpoints hand out, and they're deleted on approve, reject and account deletion.
+- **Profile photos** are public at `profilePhotos/<user>/<random>`, shrunk to 1080px on upload. Account deletion removes the whole folder.
+
+Without `CLOUDINARY_URL`, verification falls back to Firebase Storage (`FIREBASE_STORAGE_BUCKET`, Blaze plan) and `POST /v1/me/photo` answers `503 PHOTOS_UNAVAILABLE`.
+
 ## Firebase setup
 
-- **Storage:** set `FIREBASE_STORAGE_BUCKET`. Keep verification photos private; phones upload with signed links, so rules can deny everything:
-  ```
-  match /b/{bucket}/o { match /verifications/{all=**} { allow read, write: if false; } }
-  ```
-  Profile photos are uploaded by the app to `profilePhotos/{uid}/avatar.jpg`; owners write, signed-in people read:
-  ```
-  match /b/{bucket}/o {
-    match /verifications/{all=**} { allow read, write: if false; }
-    match /profilePhotos/{uid}/{file} {
-      allow read: if request.auth != null;
-      allow write: if request.auth.uid == uid
-                   && request.resource.size < 5 * 1024 * 1024
-                   && request.resource.contentType.matches('image/.*');
-    }
-  }
-  ```
+- **Firestore:** pool chat. Deploy `../firestore.rules` (`firebase deploy --only firestore:rules`).
 - **Messaging:** enable FCM. The app registers its token with `PUT /v1/me/devices`.
 
 ## Reputation

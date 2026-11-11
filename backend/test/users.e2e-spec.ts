@@ -99,6 +99,31 @@ describe('Users & onboarding (e2e)', () => {
     expect(updated.body.favouriteCategories).toEqual(['WHISKY']);
   });
 
+  it('hands out a signed profile photo upload, then saves the photo URL', async () => {
+    await signUp(ctx, 'tiwonge');
+    const id = await ctx.prisma.user
+      .findFirstOrThrow({ where: { firebaseUid: 'tiwonge' } })
+      .then((u) => u.id);
+    const target = await ctx.api('tiwonge').post('/v1/me/photo').expect(201);
+    expect(target.body).toMatchObject({
+      method: 'POST',
+      fileField: 'file',
+      fields: { public_id: `profilePhotos/${id}/test` },
+    });
+
+    const url = 'https://res.cloudinary.com/demo/image/upload/v1/a.jpg';
+    const saved = await ctx
+      .api('tiwonge')
+      .patch('/v1/me', { photoUrl: url })
+      .expect(200);
+    expect(saved.body.photoUrl).toBe(url);
+  });
+
+  it('needs onboarding before a profile photo upload', async () => {
+    await ctx.api('newbie').get('/v1/me').expect(200);
+    await ctx.api('newbie').post('/v1/me/photo').expect(403);
+  });
+
   it("shows other people's public profile without their birthday", async () => {
     const tiwonge = await signUp(ctx, 'tiwonge');
     await signUp(ctx, 'luka');

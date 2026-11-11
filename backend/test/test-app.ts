@@ -14,6 +14,7 @@ import {
   type ThrottlerStorageService,
 } from '@nestjs/throttler';
 import { VerificationStorage } from '../src/storage/verification-storage.js';
+import { ProfilePhotos } from '../src/storage/profile-photos.js';
 import {
   PushSender,
   type PushMessage,
@@ -45,8 +46,13 @@ export class FakeChatSync extends PoolChatSync {
 /** Pretend Storage bucket: "uploading" a path just remembers it. */
 export class FakeStorage extends VerificationStorage {
   readonly files = new Set<string>();
-  async uploadUrl(path: string) {
-    return `https://storage.test/upload/${path}`;
+  async uploadTarget(path: string, contentType: string) {
+    return {
+      url: `https://storage.test/upload/${path}`,
+      method: 'PUT' as const,
+      headers: { 'Content-Type': contentType },
+      fields: {},
+    };
   }
   async readUrl(path: string) {
     return `https://storage.test/read/${path}`;
@@ -60,6 +66,23 @@ export class FakeStorage extends VerificationStorage {
   /** What the phone does with an upload link. */
   put(url: string) {
     this.files.add(url.replace('https://storage.test/upload/', ''));
+  }
+}
+
+/** Pretend Cloudinary for profile photos. */
+export class FakeProfilePhotos extends ProfilePhotos {
+  readonly removed: string[] = [];
+  async uploadTarget(userId: string) {
+    return {
+      url: 'https://photos.test/upload',
+      method: 'POST' as const,
+      headers: {},
+      fields: { public_id: `profilePhotos/${userId}/test`, signature: 'sig' },
+      fileField: 'file',
+    };
+  }
+  async removeAll(userId: string) {
+    this.removed.push(userId);
   }
 }
 
@@ -77,6 +100,7 @@ export interface TestContext {
   prisma: PrismaService;
   chat: FakeChatSync;
   storage: FakeStorage;
+  photos: FakeProfilePhotos;
   push: FakePush;
   firebase: FakeFirebase;
   /** Forget rate-limit counts (they otherwise carry over between tests in a file). */
@@ -93,6 +117,7 @@ export interface TestContext {
 export async function createTestApp(): Promise<TestContext> {
   const chat = new FakeChatSync();
   const storage = new FakeStorage();
+  const photos = new FakeProfilePhotos();
   const push = new FakePush();
   const firebase = new FakeFirebase();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -102,6 +127,8 @@ export async function createTestApp(): Promise<TestContext> {
     .useValue(chat)
     .overrideProvider(VerificationStorage)
     .useValue(storage)
+    .overrideProvider(ProfilePhotos)
+    .useValue(photos)
     .overrideProvider(PushSender)
     .useValue(push)
     .compile();
@@ -129,6 +156,7 @@ export async function createTestApp(): Promise<TestContext> {
     prisma: app.get(PrismaService),
     chat,
     storage,
+    photos,
     push,
     firebase,
     api,

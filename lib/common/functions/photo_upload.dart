@@ -2,31 +2,48 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
-/// Sends photo bytes to a signed upload link. True when storage took them.
-typedef PhotoUpload = Future<bool> Function(
-  Uri url,
-  Map<String, String> headers,
+import '../models/upload_link.dart';
+
+/// Sends photo bytes to a signed upload. Answers storage's response body when
+/// it took them (Cloudinary describes the new image there), null otherwise.
+typedef PhotoUpload = Future<String?> Function(
+  UploadLink link,
   Uint8List bytes,
 );
 
-Future<bool> httpPhotoUpload(
-  Uri url,
-  Map<String, String> headers,
-  Uint8List bytes,
-) async {
+Future<String?> httpPhotoUpload(UploadLink link, Uint8List bytes) async {
   try {
-    final response = await http
-        .put(url, headers: headers, body: bytes)
-        .timeout(const Duration(seconds: 60));
-    return response.statusCode >= 200 && response.statusCode < 300;
+    final http.BaseResponse response;
+    final String body;
+    if (link.isMultipart) {
+      final request = http.MultipartRequest('POST', link.url)
+        ..headers.addAll(link.headers)
+        ..fields.addAll(link.fields)
+        ..files.add(
+          http.MultipartFile.fromBytes(
+            link.fileField,
+            bytes,
+            filename: 'photo.jpg',
+          ),
+        );
+      final streamed = await request.send().timeout(
+        const Duration(seconds: 60),
+      );
+      body = await streamed.stream.bytesToString();
+      response = streamed;
+    } else {
+      final put = await http
+          .put(link.url, headers: link.headers, body: bytes)
+          .timeout(const Duration(seconds: 60));
+      body = put.body;
+      response = put;
+    }
+    final ok = response.statusCode >= 200 && response.statusCode < 300;
+    return ok ? body : null;
   } on Object {
-    return false;
+    return null;
   }
 }
 
 /// The demo has nowhere to put photos; pretend they arrived.
-Future<bool> demoPhotoUpload(
-  Uri url,
-  Map<String, String> headers,
-  Uint8List bytes,
-) async => true;
+Future<String?> demoPhotoUpload(UploadLink link, Uint8List bytes) async => '{}';

@@ -53,7 +53,7 @@ class AppServices {
   /// Reads the phone's position (see [currentLocation]).
   final Future<LocationResult> Function() locate;
 
-  /// Puts verification photos into storage through signed links.
+  /// Sends photos to storage through signed uploads.
   final PhotoUpload upload;
 
   /// The camera or gallery (tests swap in a fake).
@@ -81,8 +81,9 @@ class AppServices {
     }
     ImosysConfig.setBaseUrl(Endpoints.baseUrl);
     final auth = FirebaseAuthGateway();
+    final api = ImosysApiClient(token: auth.idToken, log: kDebugMode);
     return AppServices(
-      api: ImosysApiClient(token: auth.idToken, log: kDebugMode),
+      api: api,
       auth: auth,
       demo: false,
       locate: () => currentLocation(demo: false),
@@ -90,7 +91,7 @@ class AppServices {
       chat: FirestoreChat(),
       push: FirebasePush(),
       links: AppLinks().uriLinkStream,
-      photos: FirebaseProfilePhotos(),
+      photos: ApiProfilePhotos(api: api, send: httpPhotoUpload),
     );
   }
 }

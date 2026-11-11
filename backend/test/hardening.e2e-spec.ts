@@ -125,6 +125,7 @@ describe('Hardening: headers, rate limits, account deletion (e2e)', () => {
         .send({ confirm: 'DELETE' })
         .expect(204);
 
+      expect(ctx.photos.removed).toContain(oldId);
       const gone = await ctx.prisma.user.findUniqueOrThrow({
         where: { id: oldId },
       });

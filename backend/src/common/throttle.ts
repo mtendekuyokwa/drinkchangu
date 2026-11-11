@@ -27,6 +27,8 @@ export const strict = {
   /** Starting verification (each one mints signed upload links). */
   verification: { default: { limit: 5, ttl: 60 * 60 * 1000 } },
   reports: { default: { limit: 20, ttl: 60 * 1000 } },
+  /** New profile photo uploads (each one mints a signed upload). */
+  photos: { default: { limit: 20, ttl: 60 * 60 * 1000 } },
   venues: { default: { limit: 60, ttl: 60 * 60 * 1000 } },
   chatPing: { default: { limit: 30, ttl: 60 * 1000 } },
   publicPreview: { default: { limit: 60, ttl: 60 * 1000 } },

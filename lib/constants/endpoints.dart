@@ -41,6 +41,7 @@ class Endpoints {
   static const String myDevices = '$me/devices';
   static const String myNotifications = '$me/notifications';
   static const String myBlocks = '$me/blocks';
+  static const String myPhoto = '$me/photo';
   static const String users = '$v1/users';
   static const String venues = '$v1/venues';
   static const String venuesNearby = '$venues/nearby';

@@ -1,3 +1,4 @@
+import '../../common/models/upload_link.dart';
 import '../../common/models/verification_status.dart';
 
 /// `GET /v1/me/verification`: the badge, and the latest try.
@@ -44,20 +45,4 @@ class UploadLinks {
   final String requestId;
   final UploadLink id;
   final UploadLink selfie;
-}
-
-class UploadLink {
-  const UploadLink({required this.url, required this.headers});
-
-  factory UploadLink.fromJson(Map json) => UploadLink(
-    url: Uri.parse(json['url'] as String),
-    headers: {
-      for (final MapEntry(:key, :value)
-          in ((json['headers'] as Map?) ?? const {}).entries)
-        '$key': '$value',
-    },
-  );
-
-  final Uri url;
-  final Map<String, String> headers;
 }
