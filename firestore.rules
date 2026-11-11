@@ -1,0 +1,21 @@
+rules_version = '2';
+// Pool chat. The API writes poolChats/{poolId} = { memberUids, closed } on
+// every membership change; members read and write messages while it's open.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /poolChats/{poolId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.memberUids;
+      allow write: if false; // only the API writes this document
+      match /messages/{messageId} {
+        function chat() { return get(/databases/$(database)/documents/poolChats/$(poolId)).data; }
+        allow read: if request.auth != null && request.auth.uid in chat().memberUids;
+        allow create: if request.auth != null
+                      && request.auth.uid in chat().memberUids
+                      && !chat().closed
+                      && request.resource.data.senderUid == request.auth.uid
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() <= 1000;
+      }
+    }
+  }
+}

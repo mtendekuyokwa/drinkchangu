@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "10139824890",
+    "project_id": "drinkchangu-45293",
+    "storage_bucket": "drinkchangu-45293.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:10139824890:android:b715930e4eabd41fc38f43",
+        "android_client_info": {
+          "package_name": "tech.mtende.drinkchangu"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "10139824890-geobg7rshcuqn2gr1lkbii38btep0bm5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "tech.mtende.drinkchangu",
+            "certificate_hash": "7ea0c7fa2b5a3ab9e5993d4bed2a083bd3298ba7"
+          }
+        },
+        {
+          "client_id": "10139824890-0v4mo874cfi5gh1m3ktkoi7hnapaplmd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD57Cb0ZwTD-xsheqPDyN7mLU5OH7DOaeU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "10139824890-0v4mo874cfi5gh1m3ktkoi7hnapaplmd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
