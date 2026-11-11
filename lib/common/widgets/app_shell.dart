@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../constants/app_sizes.dart';
 import '../../constants/strings.dart';
+import '../../feature_checkin/screens/checkin_screen.dart';
 import '../../feature_create_pool/screens/create_pool_screen.dart';
 import '../../feature_crews/models/crew.dart';
 import '../../feature_crews/screens/crews_screen.dart';
@@ -74,6 +75,35 @@ class _ShellState extends State<_Shell> {
   ];
 
   int _current = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final services = context.read<AppServices>();
+    services.push.start(
+      services.api,
+      onOpen: (target) {
+        if (!mounted) return;
+        context.read<NotificationsProvider>().load();
+        if (target.type == 'CHECKIN_PROMPT' && target.poolId != null) {
+          CheckinScreen.open(context, poolId: target.poolId!);
+        } else if (target.partyId != null && target.poolId == null) {
+          PartyScreen.open(
+            context,
+            partyId: target.partyId!,
+            onOpenRound: (r) => _openPool(r.id),
+          );
+        } else if (target.poolId != null) {
+          _openPool(target.poolId!);
+        }
+      },
+      onForeground: (target) {
+        if (!mounted) return;
+        context.read<NotificationsProvider>().load();
+        if (target.title != null) showSnack(context, target.title!);
+      },
+    );
+  }
 
   void _verify() => VerifyScreen.open(context);
 

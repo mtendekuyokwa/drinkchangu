@@ -491,6 +491,8 @@ List<DemoRoute> demoRoutes(DemoStore s) {
       return {'deleted': true};
     }),
 
+    DemoRoute('POST', '/v1/pools/$_id/chat/ping', (_) => {'ok': true}),
+
     // --- notifications
     DemoRoute(
       'GET',

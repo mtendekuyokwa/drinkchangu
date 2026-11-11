@@ -7,11 +7,11 @@ import '../../common/widgets/avatar.dart';
 import '../../common/widgets/circle_icon_button.dart';
 import '../../common/widgets/fill_glass.dart';
 import '../../common/widgets/ink_button.dart';
-import '../../common/widgets/load_error.dart';
 import '../../common/widgets/sticker.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
+import '../../feature_chat/screens/chat_screen.dart';
 import '../models/pool_detail.dart';
 
 /// "Glass full!": the moment pledges cover the bottle.
@@ -178,7 +178,7 @@ class FundedScreen extends StatelessWidget {
                     child: InkButton(
                       label: Strings.openChat,
                       icon: Icons.chat_bubble_outline_rounded,
-                      onPressed: () => showSnack(context, Strings.chatSoon),
+                      onPressed: () => ChatScreen.openFor(context, pool.card),
                     ),
                   ),
                 ],

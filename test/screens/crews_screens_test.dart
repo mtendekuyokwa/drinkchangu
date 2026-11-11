@@ -18,17 +18,25 @@ void main() {
       'p-tiwonge': (came: true, stars: 5),
       'p-chisomo': (came: true, stars: 4),
     };
-    await tester.pumpWidget(DrinkchanguApp(services: demoServices(server: server, signedIn: true)));
+    await tester.pumpWidget(
+      DrinkchanguApp(services: demoServices(server: server, signedIn: true)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(Strings.navProfile));
     await tester.pumpAndSettle();
     await tester.tap(find.text(Strings.yourCrews));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/70_crews.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/70_crews.png'),
+    );
     await tester.tap(find.byTooltip(Strings.back));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(Strings.navPools));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/71_invite.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/71_invite.png'),
+    );
   });
 }

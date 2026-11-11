@@ -9,6 +9,7 @@ import '../../common/widgets/load_error.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
+import '../../feature_chat/screens/chat_screen.dart';
 import '../functions/join_flow.dart';
 import '../functions/share_pool.dart';
 import '../models/pool_detail.dart';
@@ -205,7 +206,7 @@ class _PoolView extends StatelessWidget {
                     CircleIconButton(
                       icon: Icons.chat_bubble_outline_rounded,
                       tooltip: Strings.poolChat,
-                      onPressed: () => showSnack(context, Strings.chatSoon),
+                      onPressed: () => ChatScreen.openFor(context, pool.card),
                     ),
                     const SizedBox(width: 8),
                     CircleIconButton(
@@ -299,7 +300,7 @@ class _PoolView extends StatelessWidget {
                 onJoin: (pledge) => _join(context, pool, pledge),
                 onChangePledge: (pledge) =>
                     _changePledge(context, pool, pledge),
-                onOpenChat: () => showSnack(context, Strings.chatSoon),
+                onOpenChat: () => ChatScreen.openFor(context, pool.card),
               ),
           ],
         ),

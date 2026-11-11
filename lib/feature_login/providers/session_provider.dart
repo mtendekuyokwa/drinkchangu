@@ -4,6 +4,7 @@ import '../../common/functions/api_client.dart';
 import '../../common/models/api_response.dart';
 import '../../common/models/me.dart';
 import '../functions/account_api.dart';
+import '../../feature_notifications/functions/push_gateway.dart';
 import '../functions/auth_gateway.dart';
 
 enum SessionStage { starting, signedOut, onboarding, ready, failed }
@@ -11,11 +12,19 @@ enum SessionStage { starting, signedOut, onboarding, ready, failed }
 /// Who is signed in and how far they've got: signed out, still onboarding,
 /// or ready for the app. Holds the latest [Me].
 class SessionProvider extends ChangeNotifier {
-  SessionProvider({required this.auth, required ApiClient api})
-    : _account = AccountApi(api);
+  SessionProvider({
+    required this.auth,
+    required ApiClient api,
+    this.push = const NoPush(),
+  }) : _api = api,
+       _account = AccountApi(api);
 
   final AuthGateway auth;
   final AccountApi _account;
+  final ApiClient _api;
+
+  /// Unregistered on sign-out, so this phone stops getting pushes.
+  final PushGateway push;
 
   SessionStage _stage = SessionStage.starting;
   Me? _me;
@@ -81,6 +90,7 @@ class SessionProvider extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    if (_stage == SessionStage.ready) await push.stop(_api);
     await auth.signOut();
     _me = null;
     _set(SessionStage.signedOut);

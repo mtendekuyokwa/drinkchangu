@@ -199,7 +199,6 @@ class Strings {
   static const String keepGoing = 'Keep it going';
   static const String poolStopped = 'This pool was stopped';
   static const String poolEnded = 'This pool has ended';
-  static const String chatSoon = 'Chat opens once Firebase is set up.';
   static String shareMessage(String drink, String when, String url) =>
       "I'm pooling for $drink, $when. Chip in: $url";
 
@@ -531,4 +530,14 @@ class Strings {
   static const String join = 'Join';
 
   static String withCrew(String name) => 'With $name';
+
+  // Chat
+  static const String messageHint = 'Message the crew';
+  static const String send = 'Send';
+  static const String sendCheers = 'Send cheers';
+  static const String cheers = 'Cheers! 🥂';
+  static String chatPeople(int n, String when) => '$n people · $when';
+  static const String chatEmpty = 'Say hi. Agree where to meet at the till.';
+  static const String chatClosed = 'This chat is closed.';
+  static const String chatFailed = "Couldn't send. Check your connection.";
 }

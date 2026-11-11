@@ -31,8 +31,11 @@ class DrinkchanguApp extends StatelessWidget {
         Provider<AppServices>.value(value: services),
         Provider<ApiClient>.value(value: services.api),
         ChangeNotifierProvider(
-          create: (_) =>
-              SessionProvider(auth: services.auth, api: services.api)..start(),
+          create: (_) => SessionProvider(
+            auth: services.auth,
+            api: services.api,
+            push: services.push,
+          )..start(),
         ),
       ],
       child: ImosysAppWrapper(

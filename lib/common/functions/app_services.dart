@@ -3,7 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:imosys_flutter_package/imosys_flutter_package.dart';
 
 import '../../constants/endpoints.dart';
+import '../../feature_chat/functions/chat_gateway.dart';
+import '../../feature_chat/functions/demo_chat.dart';
+import '../../feature_chat/functions/firestore_chat.dart';
 import '../../feature_login/functions/auth_gateway.dart';
+import '../../feature_notifications/functions/push_gateway.dart';
 import '../../feature_login/functions/demo_auth_gateway.dart';
 import '../../feature_login/functions/firebase_auth_gateway.dart';
 import '../../feature_onboarding/functions/current_location.dart';
@@ -16,14 +20,18 @@ import 'pick_photo.dart';
 /// Firebase starts (after `flutterfire configure` adds google-services.json);
 /// otherwise the in-memory demo, so the app is usable before Firebase exists.
 class AppServices {
-  const AppServices({
+  AppServices({
     required this.api,
     required this.auth,
     required this.demo,
     required this.locate,
     this.upload = demoPhotoUpload,
     this.pickPhoto = imagePickerPhoto,
-  });
+    ChatGateway? chat,
+    this.push = const NoPush(),
+  }) : chat = chat ?? _demoChat;
+
+  static final ChatGateway _demoChat = DemoChat();
 
   factory AppServices.demo() => AppServices(
     api: DemoServer(),
@@ -45,6 +53,12 @@ class AppServices {
   /// The camera or gallery (tests swap in a fake).
   final PickPhoto pickPhoto;
 
+  /// Pool chats (Firestore when live).
+  final ChatGateway chat;
+
+  /// Push notifications (none in the demo).
+  final PushGateway push;
+
   static Future<AppServices> start() async {
     if (Endpoints.forceDemo) return AppServices.demo();
     try {
@@ -61,6 +75,8 @@ class AppServices {
       demo: false,
       locate: () => currentLocation(demo: false),
       upload: httpPhotoUpload,
+      chat: FirestoreChat(),
+      push: FirebasePush(),
     );
   }
 }
