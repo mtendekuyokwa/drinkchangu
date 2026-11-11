@@ -493,6 +493,15 @@ List<DemoRoute> demoRoutes(DemoStore s) {
 
     DemoRoute('POST', '/v1/pools/$_id/chat/ping', (_) => {'ok': true}),
 
+    DemoRoute('POST', '/v1/reports', (r) {
+      if (r.body['block'] == true) s.blocked.add('${r.body['userId']}');
+      return {
+        'id': s.newId('report'),
+        'status': 'OPEN',
+        'blocked': r.body['block'] == true,
+      };
+    }),
+
     // --- notifications
     DemoRoute(
       'GET',

@@ -540,4 +540,30 @@ class Strings {
   static const String chatEmpty = 'Say hi. Agree where to meet at the till.';
   static const String chatClosed = 'This chat is closed.';
   static const String chatFailed = "Couldn't send. Check your connection.";
+
+  // Safety
+  static String showedOf(int showed, int total) =>
+      'Showed up $showed of $total';
+  static const String report = 'Report';
+  static const String block = 'Block';
+  static const String reportWhy = "What's wrong?";
+  static const Map<String, String> reportReasons = {
+    'HARASSMENT': 'Harassment',
+    'UNSAFE': 'Made me feel unsafe',
+    'NO_SHOW': "Didn't show up",
+    'FAKE_PROFILE': 'Fake profile',
+    'UNDERAGE': 'Looks under 18',
+    'SPAM': 'Spam or scam',
+    'OTHER': 'Something else',
+  };
+  static const String reportNoteHint = 'Anything we should know? (optional)';
+  static const String alsoBlock = 'Also block them';
+  static const String alsoBlockSub =
+      "You won't see each other's pools, invites or alerts.";
+  static const String sendReport = 'Send report';
+  static const String reportSent = 'Thanks. A person will look at it.';
+  static String blockQ(String name) => 'Block $name?';
+  static const String blockBody =
+      "You won't see each other's pools, invites or alerts. You can unblock from your profile.";
+  static const String blocked = 'Blocked.';
 }

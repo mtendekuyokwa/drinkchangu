@@ -7,6 +7,7 @@ import '../../constants/app_sizes.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
 import '../../feature_login/providers/session_provider.dart';
+import '../../feature_safety/widgets/member_sheet.dart';
 import '../models/pool_detail.dart';
 
 /// Everyone in the pool with what they chipped in. Open seats show as
@@ -84,6 +85,13 @@ class CrewGrid extends StatelessWidget {
                   verified: m.person.verified,
                   semantics:
                       '${m.person.name}${m.isHost ? ', ${Strings.host}' : ''}, ${mwk(m.pledgeMwk)} MWK',
+                  onTap: m.person.id == myId
+                      ? null
+                      : () => showMemberSheet(
+                          context,
+                          member: m,
+                          poolId: pool.card.id,
+                        ),
                 ),
               for (var i = 0; i < openSeats; i++)
                 _Seat(
@@ -122,6 +130,7 @@ class _Seat extends StatelessWidget {
     required this.caption,
     required this.semantics,
     this.verified = false,
+    this.onTap,
   });
 
   final String name;
@@ -129,53 +138,61 @@ class _Seat extends StatelessWidget {
   final String caption;
   final String semantics;
   final bool verified;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: semantics,
+      button: onTap != null,
       excludeSemantics: true,
-      child: SizedBox(
-        width: 54,
-        child: Column(
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                avatar,
-                if (verified)
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      width: 18,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: AppTheme.ink,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppTheme.canvas, width: 2),
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        size: 10,
-                        color: AppTheme.lime,
+      child: GestureDetector(
+        onTap: onTap,
+        child: SizedBox(
+          width: 54,
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  avatar,
+                  if (verified)
+                    Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          color: AppTheme.ink,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppTheme.canvas, width: 2),
+                        ),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          size: 10,
+                          color: AppTheme.lime,
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-            ),
-            Text(
-              caption,
-              style: const TextStyle(fontSize: 11, color: AppTheme.muted),
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                caption,
+                style: const TextStyle(fontSize: 11, color: AppTheme.muted),
+              ),
+            ],
+          ),
         ),
       ),
     );
