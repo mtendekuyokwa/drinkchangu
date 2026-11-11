@@ -34,7 +34,6 @@ void main() {
     await tester.enterText(fields.at(2), '1998');
     await tester.pumpAndSettle();
     expect(find.textContaining('Welcome in.'), findsOneWidget);
-    await tester.tap(find.text(Strings.termsConsent));
     await tester.pumpAndSettle();
     await tester.tap(find.text(Strings.continueLabel));
     await tester.pumpAndSettle();

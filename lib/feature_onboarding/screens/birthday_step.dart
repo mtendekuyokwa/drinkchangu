@@ -11,7 +11,6 @@ import '../../constants/app_theme.dart';
 import '../../constants/strings.dart';
 import '../functions/age_from.dart';
 import '../providers/onboarding_provider.dart';
-import '../widgets/consent_check.dart';
 import '../widgets/date_part_field.dart';
 
 class BirthdayStep extends StatefulWidget {
@@ -181,17 +180,22 @@ class _BirthdayStepState extends State<BirthdayStep> {
           ),
           child: Column(
             children: [
-              ConsentCheck(
-                value: onboarding.draft.acceptedTerms,
-                label: Strings.termsConsent,
-                onChanged: onboarding.setAcceptedTerms,
+              const Text(
+                Strings.termsNote,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: AppTheme.muted,
+                ),
               ),
               const SizedBox(height: 14),
               InkButton(
                 label: Strings.continueLabel,
-                onPressed: oldEnough && onboarding.draft.acceptedTerms
+                // Your birthday decides; continuing is agreeing to the terms.
+                onPressed: oldEnough
                     ? () {
                         HapticFeedback.selectionClick();
+                        onboarding.setAcceptedTerms(true);
                         onboarding.next();
                       }
                     : null,

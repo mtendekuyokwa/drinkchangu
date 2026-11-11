@@ -28,7 +28,6 @@ void main() {
     await tester.enterText(fields.at(0), '14');
     await tester.enterText(fields.at(1), '03');
     await tester.enterText(fields.at(2), '1998');
-    await tester.tap(find.text(Strings.termsConsent));
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     await expectLater(

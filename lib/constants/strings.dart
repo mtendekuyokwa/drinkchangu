@@ -41,8 +41,8 @@ class Strings {
   static String ageWelcome(int age) => "You're $age. Welcome in.";
   static const String underAge = 'Drinkchangu is for 18 and over.';
   static const String notADate = "That date doesn't exist.";
-  static const String termsConsent =
-      "I confirm I'm 18 or older and agree to the terms. If I verify, my ID will be checked against this date.";
+  static const String termsNote =
+      'By continuing you agree to the terms. If you verify, your ID is checked against this date.';
   static const String drinksLight = 'What do you';
   static const String drinksBold = 'drink?';
   static const String drinksBody =
