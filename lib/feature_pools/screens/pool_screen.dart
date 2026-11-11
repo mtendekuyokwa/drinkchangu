@@ -30,9 +30,13 @@ class PoolScreen extends StatelessWidget {
     required this.poolId,
     this.initial,
     required this.onVerify,
+    this.shareCode,
   });
 
   final String poolId;
+
+  /// From a share link (`/p/<code>`).
+  final String? shareCode;
   final PoolDetail? initial;
   final VoidCallback onVerify;
 
@@ -41,11 +45,16 @@ class PoolScreen extends StatelessWidget {
     required String poolId,
     PoolDetail? initial,
     required VoidCallback onVerify,
+    String? shareCode,
   }) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            PoolScreen(poolId: poolId, initial: initial, onVerify: onVerify),
+        builder: (_) => PoolScreen(
+          poolId: poolId,
+          initial: initial,
+          onVerify: onVerify,
+          shareCode: shareCode,
+        ),
       ),
     );
   }
@@ -57,6 +66,7 @@ class PoolScreen extends StatelessWidget {
         api: context.read<AppServices>().api,
         poolId: poolId,
         initial: initial,
+        shareCode: shareCode,
       )..load(),
       child: _PoolView(onVerify: onVerify),
     );

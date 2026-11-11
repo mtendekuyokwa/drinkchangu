@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/app_theme.dart';
+import '../../feature_profile/functions/profile_photos.dart';
 
 /// A round photo, or initials on a pastel picked from the name.
 class Avatar extends StatelessWidget {
@@ -18,6 +19,13 @@ class Avatar extends StatelessWidget {
   final double size;
   final Color ring;
   final double ringWidth;
+
+  static ImageProvider _image(String url) {
+    final demo = url.startsWith('demo://')
+        ? DemoProfilePhotos.bytesFor(url)
+        : null;
+    return demo != null ? MemoryImage(demo) : NetworkImage(url);
+  }
 
   String get _initials {
     final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
@@ -40,10 +48,7 @@ class Avatar extends StatelessWidget {
             : null,
         image: photoUrl == null
             ? null
-            : DecorationImage(
-                image: NetworkImage(photoUrl!),
-                fit: BoxFit.cover,
-              ),
+            : DecorationImage(image: _image(photoUrl!), fit: BoxFit.cover),
       ),
       alignment: Alignment.center,
       child: photoUrl == null

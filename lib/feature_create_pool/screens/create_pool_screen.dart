@@ -16,7 +16,9 @@ import '../../feature_crews/models/crew.dart';
 import '../../feature_login/providers/session_provider.dart';
 import '../../feature_pools/models/pool_detail.dart';
 import '../models/pool_draft.dart';
+import '../functions/venues_api.dart';
 import '../providers/create_pool_provider.dart';
+import 'add_venue_screen.dart';
 import '../widgets/drink_picker_sheet.dart';
 import '../widgets/venue_picker_sheet.dart';
 
@@ -73,6 +75,12 @@ class _CreatePool extends StatelessWidget {
     Navigator.pop(context, result.value);
   }
 
+  Future<void> _addSpot(BuildContext context) async {
+    final provider = context.read<CreatePoolProvider>();
+    final added = await AddVenueScreen.open(context);
+    if (added == true) await provider.load();
+  }
+
   Future<void> _pickTime(BuildContext context) async {
     final provider = context.read<CreatePoolProvider>();
     final now = DateTime.now();
@@ -100,9 +108,22 @@ class _CreatePool extends StatelessWidget {
         child: CircularProgressIndicator(color: AppTheme.ink),
       );
     } else if (price == null) {
-      body = LoadError(
-        message: provider.error ?? Strings.noVenuesNearby,
-        onRetry: provider.load,
+      body = Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          LoadError(
+            message: provider.error ?? Strings.noVenuesNearby,
+            onRetry: provider.load,
+          ),
+          TextButton(
+            onPressed: () => _addSpot(context),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.ink),
+            child: const Text(
+              Strings.cantFindIt,
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       );
     } else {
       final now = DateTime.now();
@@ -150,11 +171,23 @@ class _CreatePool extends StatelessWidget {
                 context,
                 venues: provider.nearby,
                 current: price,
+                api: VenuesApi(context.read<AppServices>().api),
+                onChanged: provider.load,
               );
               if (picked != null) provider.setPrice(picked);
             },
           ),
-          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => _addSpot(context),
+              style: TextButton.styleFrom(foregroundColor: AppTheme.ink),
+              child: const Text(
+                Strings.cantFindIt,
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
           const _WhereCard(),
           const SizedBox(height: 22),
           _Label(Strings.when),

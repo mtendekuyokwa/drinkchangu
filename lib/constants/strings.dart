@@ -566,4 +566,38 @@ class Strings {
   static const String blockBody =
       "You won't see each other's pools, invites or alerts. You can unblock from your profile.";
   static const String blocked = 'Blocked.';
+
+  // Add a spot / price
+  static const String cantFindIt = "Can't find it? Add a spot";
+  static const String addA = 'Add a';
+  static const String spot = 'spot';
+  static const String venueName = 'Name';
+  static const String venueNameHint = 'Kambiri Bar';
+  static const String areaHint = 'Area, e.g. Area 18';
+  static const String usesWhereYouAre = 'Pinned where you are standing now';
+  static const String pricesYouSaw = 'Prices you saw';
+  static const String addDrink = '+ Add a drink';
+  static const String addPrice = '+ Add a price';
+  static const String shownUnverified =
+      'Shows as unverified until someone else confirms the price.';
+  static const String addSpot = 'Add spot';
+  static const String spotAdded = 'Added. Thanks for helping people nearby.';
+  static const String drinkNameLabel = 'Drink';
+  static const String drinkNameHint = 'Carlsberg, crate of 12';
+  static const String sizeMl = 'Size (ml)';
+  static const String priceMwk = 'Price (MWK)';
+  static const String priceAdded = 'Price added.';
+  static const String confirmPrice = 'Confirm';
+  static const String confirmPriceHint = 'Seen this price too? Confirm it';
+  static const String priceConfirmedThanks = 'Confirmed. Thanks.';
+  static const String needVenueName = 'Give the place a name';
+  static const Map<String, String> venueTypes = {
+    'BAR': 'Bar',
+    'SHOP': 'Shop',
+    'LODGE': 'Lodge',
+  };
+
+  static const String changePhoto = 'Change photo';
+  static const String photoUpdated = 'Photo updated.';
+  static const String photoFailed = "Couldn't upload the photo. Try again.";
 }

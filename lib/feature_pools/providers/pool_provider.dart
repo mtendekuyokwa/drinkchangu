@@ -11,11 +11,15 @@ class PoolProvider extends ChangeNotifier {
     required ApiClient api,
     required this.poolId,
     PoolDetail? initial,
+    this.shareCode,
   }) : _api = PoolsApi(api),
        _pool = initial;
 
   final PoolsApi _api;
   final String poolId;
+
+  /// Set when the pool was opened from a share link; the join says so.
+  final String? shareCode;
 
   PoolDetail? _pool;
   bool _loading = false;
@@ -44,7 +48,7 @@ class PoolProvider extends ChangeNotifier {
   }
 
   Future<ApiResult<PoolDetail>> join(int pledgeMwk) =>
-      _act(() => _api.join(poolId, pledgeMwk));
+      _act(() => _api.join(poolId, pledgeMwk, shareCode: shareCode));
 
   Future<ApiResult<PoolDetail>> changePledge(int pledgeMwk) =>
       _act(() => _api.changePledge(poolId, pledgeMwk));

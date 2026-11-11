@@ -91,6 +91,7 @@ List<DemoRoute> demoRoutes(DemoStore s) {
       final b = r.body;
       if (b['name'] is String) s.me.name = b['name'] as String;
       if (b.containsKey('bio')) s.me.bio = b['bio'] as String?;
+      if (b.containsKey('photoUrl')) s.me.photoUrl = b['photoUrl'] as String?;
       if (b['budget'] is String) s.me.budget = b['budget'] as String;
       if (b['radiusKm'] is num) {
         s.me.radiusKm = (b['radiusKm'] as num).toDouble();
@@ -152,6 +153,64 @@ List<DemoRoute> demoRoutes(DemoStore s) {
         );
       }
       return v.toJson(s.distanceTo(v.lat, v.lng));
+    }),
+
+    DemoRoute('POST', '/v1/venues', (r) {
+      final b = r.body;
+      final venue = DemoVenue(
+        s.newId('venue'),
+        '${b['name']}',
+        '${b['type']}',
+        b['area'] as String?,
+        (b['lat'] as num).toDouble(),
+        (b['lng'] as num).toDouble(),
+        [
+          for (final p in (b['prices'] as List? ?? const []).cast<Map>())
+            DemoPrice(
+              s.newId('vp'),
+              '${p['drinkName']}',
+              '${p['category']}',
+              (p['sizeMl'] as num).toInt(),
+              (p['priceMwk'] as num).toInt(),
+            )..verified = false,
+        ],
+      )..verified = false;
+      s.venues.add(venue);
+      return venue.toJson(s.distanceTo(venue.lat, venue.lng));
+    }),
+    DemoRoute('POST', '/v1/venues/prices/$_id/confirm', (r) {
+      for (final v in s.venues) {
+        for (final p in v.prices) {
+          if (p.id == r.params[0]) {
+            p.verified = true;
+            return p.toJson();
+          }
+        }
+      }
+      throw const DemoFailure(
+        404,
+        'PRICE_NOT_FOUND',
+        'That price is no longer listed.',
+      );
+    }),
+    DemoRoute('POST', '/v1/venues/$_id/prices', (r) {
+      final venue =
+          s.venue(r.params[0]) ??
+          (throw const DemoFailure(
+            404,
+            'VENUE_NOT_FOUND',
+            "That place isn't listed.",
+          ));
+      final b = r.body;
+      final price = DemoPrice(
+        s.newId('vp'),
+        '${b['drinkName']}',
+        '${b['category']}',
+        (b['sizeMl'] as num).toInt(),
+        (b['priceMwk'] as num).toInt(),
+      )..verified = false;
+      venue.prices.add(price);
+      return price.toJson();
     }),
 
     // --- pools
@@ -276,6 +335,15 @@ List<DemoRoute> demoRoutes(DemoStore s) {
             if (isClosed(p)) p.card(s),
         ],
       };
+    }),
+    DemoRoute('GET', '/v1/pools/by-code/$_id', (r) {
+      for (final p in s.pools) {
+        if (p.id.hashCode.abs().toRadixString(36).toUpperCase() ==
+            r.params[0]) {
+          return {...p.detail(s), 'shareCode': r.params[0]};
+        }
+      }
+      throw const DemoFailure(404, 'POOL_NOT_FOUND', 'That pool is gone.');
     }),
     DemoRoute('GET', '/v1/pools/$_id', (r) => poolOr404(r.params[0]).detail(s)),
     DemoRoute('GET', '/v1/pools/$_id/share', (r) {

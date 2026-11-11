@@ -44,9 +44,15 @@ flutter test
 flutter test --run-skipped --update-goldens --tags screenshots   # renders screens to test/screens/goldens/
 ```
 
+## Shared links
+
+Pools are shared as `https://drinkchangu.app/p/<code>` (the backend's `PUBLIC_WEB_URL`) and the app also opens `drinkchangu://p/<code>`. For the https links to open the app directly instead of the browser, host `/.well-known/assetlinks.json` on that domain with the app id `tech.mtende.drinkchangu` and your signing certificate's SHA-256. If the share host changes, update `--dart-define=SHARE_HOST=…` and the intent filter in `AndroidManifest.xml`.
+
+## Profile photos
+
+Uploaded to Firebase Storage at `profilePhotos/{uid}/avatar.jpg`; add the storage rule from `backend/README.md`.
+
 ## Not built yet
 
-- Adding a venue or reporting a price from the app (`POST /v1/venues`, `/prices`); the backend supports it.
-- Opening shared pool links (`/p/<code>`) into the app (Android App Links + `GET /v1/pools/by-code/:code`).
-- Profile photos (the API takes a `photoUrl`; there's no upload flow yet).
 - iOS setup.
+- A map to pin new venues (they're pinned where you're standing).

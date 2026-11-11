@@ -1,3 +1,4 @@
+import 'package:app_links/app_links.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:imosys_flutter_package/imosys_flutter_package.dart';
@@ -8,6 +9,7 @@ import '../../feature_chat/functions/demo_chat.dart';
 import '../../feature_chat/functions/firestore_chat.dart';
 import '../../feature_login/functions/auth_gateway.dart';
 import '../../feature_notifications/functions/push_gateway.dart';
+import '../../feature_profile/functions/profile_photos.dart';
 import '../../feature_login/functions/demo_auth_gateway.dart';
 import '../../feature_login/functions/firebase_auth_gateway.dart';
 import '../../feature_onboarding/functions/current_location.dart';
@@ -29,7 +31,10 @@ class AppServices {
     this.pickPhoto = imagePickerPhoto,
     ChatGateway? chat,
     this.push = const NoPush(),
-  }) : chat = chat ?? _demoChat;
+    this.links,
+    ProfilePhotos? photos,
+  }) : chat = chat ?? _demoChat,
+       photos = photos ?? DemoProfilePhotos();
 
   static final ChatGateway _demoChat = DemoChat();
 
@@ -38,6 +43,7 @@ class AppServices {
     auth: DemoAuthGateway(),
     demo: true,
     locate: () => currentLocation(demo: true),
+    links: AppLinks().uriLinkStream,
   );
 
   final ApiClient api;
@@ -59,6 +65,12 @@ class AppServices {
   /// Push notifications (none in the demo).
   final PushGateway push;
 
+  /// Links that opened the app (shared pools). Null where nothing listens.
+  final Stream<Uri>? links;
+
+  /// Profile photo storage.
+  final ProfilePhotos photos;
+
   static Future<AppServices> start() async {
     if (Endpoints.forceDemo) return AppServices.demo();
     try {
@@ -77,6 +89,8 @@ class AppServices {
       upload: httpPhotoUpload,
       chat: FirestoreChat(),
       push: FirebasePush(),
+      links: AppLinks().uriLinkStream,
+      photos: FirebaseProfilePhotos(),
     );
   }
 }

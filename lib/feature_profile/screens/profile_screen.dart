@@ -86,6 +86,43 @@ class ProfileScreen extends StatelessWidget {
     if (picked != null) onPick(picked);
   }
 
+  Future<void> _changePhoto(BuildContext context) async {
+    final services = context.read<AppServices>();
+    final camera = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text(Strings.takePhoto),
+              onTap: () => Navigator.pop(context, true),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text(Strings.chooseFromGallery),
+              onTap: () => Navigator.pop(context, false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (camera == null) return;
+    final bytes = await services.pickPhoto(camera: camera, front: true);
+    if (bytes == null || !context.mounted) return;
+    final String url;
+    try {
+      url = await services.photos.upload(bytes);
+    } on Object {
+      if (context.mounted) showSnack(context, Strings.photoFailed);
+      return;
+    }
+    if (!context.mounted) return;
+    await _update(context, {'photoUrl': url});
+    if (context.mounted) showSnack(context, Strings.photoUpdated);
+  }
+
   Future<void> _delete(BuildContext context) async {
     final typed = await showTextPrompt(
       context,
@@ -145,7 +182,11 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          _Identity(me: me, onVerify: onVerify),
+          _Identity(
+            me: me,
+            onVerify: onVerify,
+            onPhoto: () => _changePhoto(context),
+          ),
           if (me.bio != null && me.bio!.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(me.bio!, style: const TextStyle(fontSize: 15, height: 1.4)),
@@ -258,10 +299,15 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _Identity extends StatelessWidget {
-  const _Identity({required this.me, required this.onVerify});
+  const _Identity({
+    required this.me,
+    required this.onVerify,
+    required this.onPhoto,
+  });
 
   final Me me;
   final VoidCallback onVerify;
+  final VoidCallback onPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +325,41 @@ class _Identity extends StatelessWidget {
     };
     return Row(
       children: [
-        Avatar(name: me.name, photoUrl: me.photoUrl, size: 84, ringWidth: 0),
+        Semantics(
+          button: true,
+          label: Strings.changePhoto,
+          child: GestureDetector(
+            onTap: onPhoto,
+            child: Stack(
+              children: [
+                Avatar(
+                  name: me.name,
+                  photoUrl: me.photoUrl,
+                  size: 84,
+                  ringWidth: 0,
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: AppTheme.ink,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppTheme.canvas, width: 2),
+                    ),
+                    child: const Icon(
+                      Icons.photo_camera_rounded,
+                      size: 14,
+                      color: AppTheme.lime,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(width: 16),
         Expanded(
           child: Column(

@@ -198,6 +198,18 @@ Events send the rest: joined, glass full, stopped (with reason), removed, invite
   ```
   match /b/{bucket}/o { match /verifications/{all=**} { allow read, write: if false; } }
   ```
+  Profile photos are uploaded by the app to `profilePhotos/{uid}/avatar.jpg`; owners write, signed-in people read:
+  ```
+  match /b/{bucket}/o {
+    match /verifications/{all=**} { allow read, write: if false; }
+    match /profilePhotos/{uid}/{file} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == uid
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+  }
+  ```
 - **Messaging:** enable FCM. The app registers its token with `PUT /v1/me/devices`.
 
 ## Reputation

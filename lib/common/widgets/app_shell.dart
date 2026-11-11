@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +16,8 @@ import '../../feature_login/providers/session_provider.dart';
 import '../../feature_notifications/providers/notifications_provider.dart';
 import '../../feature_notifications/screens/notifications_screen.dart';
 import '../../feature_party/screens/party_screen.dart';
+import '../../feature_pools/functions/pools_api.dart';
+import '../../feature_pools/functions/share_links.dart';
 import '../../feature_pools/models/pool_detail.dart';
 import '../../feature_pools/providers/my_pools_provider.dart';
 import '../../feature_pools/screens/funded_screen.dart';
@@ -75,11 +79,40 @@ class _ShellState extends State<_Shell> {
   ];
 
   int _current = 0;
+  StreamSubscription<Uri>? _links;
+
+  @override
+  void dispose() {
+    _links?.cancel();
+    super.dispose();
+  }
+
+  /// A shared pool link: open the pool, remembering the code for the join.
+  Future<void> _openLink(Uri uri) async {
+    final code = shareCodeFrom(uri);
+    if (code == null || !mounted) return;
+    final result = await PoolsApi(context.read<AppServices>().api).byCode(code);
+    if (!mounted) return;
+    final pool = result.value;
+    if (pool == null) {
+      showSnack(context, result.message!);
+      return;
+    }
+    await PoolScreen.open(
+      context,
+      poolId: pool.card.id,
+      initial: pool,
+      onVerify: _verify,
+      shareCode: code,
+    );
+    if (mounted) context.read<MyPoolsProvider>().load();
+  }
 
   @override
   void initState() {
     super.initState();
     final services = context.read<AppServices>();
+    _links = services.links?.listen(_openLink);
     services.push.start(
       services.api,
       onOpen: (target) {

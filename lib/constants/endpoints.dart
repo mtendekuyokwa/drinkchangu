@@ -20,6 +20,15 @@ class Endpoints {
   /// Firebase is configured.
   static const bool forceDemo = bool.fromEnvironment('DEMO');
 
+  /// Host of shared pool links (the backend's PUBLIC_WEB_URL).
+  static const String shareHost = String.fromEnvironment(
+    'SHARE_HOST',
+    defaultValue: 'drinkchangu.app',
+  );
+
+  /// Custom scheme that opens the app without a verified domain.
+  static const String appScheme = 'drinkchangu';
+
   static const String v1 = '/v1';
   static const String me = '$v1/me';
   static const String onboarding = '$me/onboarding';
